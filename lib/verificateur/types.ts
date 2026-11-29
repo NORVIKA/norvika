@@ -103,3 +103,11 @@ export const CHAMP_SUIVI = "suivi";
 
 /** Longueur maximale d'une adresse courriel (RFC 5321). */
 export const LONGUEUR_MAX_COURRIEL = 254;
+
+/**
+ * Nom du champ facultatif de l'étiquette d'annonce (2026-11-29) : la page recopie `utm_content` de
+ * son adresse (a-score, b-outil, d-chiffre) pour que le serveur puisse compter les analyses et les
+ * rapports PAR ANNONCE. Désigne l'annonce, jamais la personne ; validé côté serveur avant tout
+ * usage (lib/verificateur/campagne.ts).
+ */
+export const CHAMP_ETIQUETTE = "etiquette";

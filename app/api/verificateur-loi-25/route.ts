@@ -1,15 +1,23 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { CHAMP_JETON, verifierAntiRobot } from "@/lib/anti-robot";
 import { champTexte, formeCourrielValide, ligneSimpleValide, lireCorpsJson } from "@/lib/garde-formulaire";
 import { verifierDebitVerificateur } from "@/lib/rate-limit";
 import { normaliserAdresse, recoitDuCourriel, resoudrePublic } from "@/lib/verificateur/adresse";
 import { analyser } from "@/lib/verificateur/analyse";
+import { compterCampagne, etiquetteCampagne } from "@/lib/verificateur/campagne";
 import { domaineDuCourriel, envoyerRapport, type ResultatEnvoi } from "@/lib/verificateur/courriel";
 import { ErreurMoteur, observer, type CodeMoteur } from "@/lib/verificateur/moteur";
 import { signerRapport } from "@/lib/verificateur/signature";
 import { lireTextesCourriel } from "@/lib/verificateur/textes-serveur";
-import { CHAMP_ADRESSE, CHAMP_COURRIEL, CHAMP_SUIVI, LONGUEUR_MAX_COURRIEL, type ReponseVerificateur } from "@/lib/verificateur/types";
+import {
+  CHAMP_ADRESSE,
+  CHAMP_COURRIEL,
+  CHAMP_ETIQUETTE,
+  CHAMP_SUIVI,
+  LONGUEUR_MAX_COURRIEL,
+  type ReponseVerificateur,
+} from "@/lib/verificateur/types";
 
 /**
  * Vérificateur Loi 25 (page /verificateur-loi-25) : visite le site soumis avec un vrai navigateur
@@ -92,6 +100,9 @@ export async function POST(req: Request) {
     return refus(400, "Cette adresse courriel ne semble pas valide.", "courriel");
   }
   const suivi = Boolean(courriel) && corps.donnees[CHAMP_SUIVI] === true;
+  // L'étiquette de l'annonce qui a amené la personne (utm_content de l'adresse), pour compter les
+  // analyses PAR ANNONCE. Désigne l'annonce, pas la personne, et vient du navigateur : validée ici.
+  const etiquette = etiquetteCampagne(corps.donnees[CHAMP_ETIQUETTE]);
 
   // Anti-robot AVANT la limite de débit et avant tout accès réseau (patron de /api/contact). Le jeton
   // doit venir du widget du vérificateur, sur norvika.ca (F5 de Sentinel).
@@ -127,6 +138,22 @@ export async function POST(req: Request) {
       "[verificateur] analyse terminée",
       JSON.stringify({ ...rapport.synthese, duree: rapport.duree, courriel: envoi.visiteur, suivi: envoi.interne, motif: envoi.motif }),
     );
+    // Le compteur par annonce, APRÈS la réponse (next/server `after`) : la personne n'attend pas
+    // après un chiffre, et une panne du compteur ne peut pas faire échouer son analyse. Le rapport
+    // demandé tout de suite (courriel entré dans le formulaire) compte aussi comme courriel laissé ;
+    // celui demandé après coup est compté par la route voisine.
+    // `after` lui-même est enveloppé : on est dans le `try` de l'analyse, et un compteur ne doit en
+    // aucun cas faire basculer une analyse réussie vers « analyse impossible ».
+    if (etiquette) {
+      try {
+        after(async () => {
+          await compterCampagne(etiquette);
+          if (envoi.visiteur === "envoye") await compterCampagne(etiquette, true);
+        });
+      } catch {
+        // Pas de contexte de requête : le chiffre est perdu, l'analyse ne l'est pas.
+      }
+    }
     // Sans courriel, le rapport repart signé : la personne peut le demander APRÈS avoir vu son
     // résultat, sans relancer une analyse. La signature est ce qui tient C7 : seul un rapport
     // calculé ici peut partir par courriel. Null (poste local, pas de secret) : pas d'offre différée.

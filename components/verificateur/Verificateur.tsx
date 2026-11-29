@@ -23,6 +23,7 @@ import {
 } from "@/lib/verificateur/textes";
 import {
   CHAMP_ADRESSE,
+  CHAMP_ETIQUETTE,
   CHAMP_JETON_RAPPORT,
   CHAMP_COURRIEL,
   CHAMP_SUIVI,
@@ -121,6 +122,19 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const champCourriel = useRef<HTMLInputElement>(null);
   const titreResultat = useRef<HTMLHeadingElement>(null);
+  /**
+   * L'étiquette de l'annonce qui a amené la personne (`utm_content` de l'adresse : a-score,
+   * b-outil, d-chiffre). Lue UNE FOIS au montage, pour qu'elle survive à un changement d'adresse,
+   * et renvoyée avec l'analyse et avec la demande de rapport. Le serveur s'en sert pour compter les
+   * analyses et les courriels PAR ANNONCE (lib/verificateur/campagne.ts) : sans ce chiffre, un zéro
+   * courriel ne dit pas si personne n'a fini l'analyse ou si la demande ne convertit pas.
+   * Elle désigne l'ANNONCE, jamais la personne, et le serveur revalide sa forme avant tout usage.
+   */
+  const etiquette = useRef("");
+  useEffect(() => {
+    const brute = new URLSearchParams(window.location.search).get("utm_content") ?? "";
+    etiquette.current = brute.trim().slice(0, 64);
+  }, []);
 
   const ETATS: Record<Etat, string> = { "a-corriger": t.etatACorriger, "a-verifier": t.etatAVerifier, "en-place": t.etatEnPlace };
   const rapport = phase.nom === "resultat" ? phase.rapport : null;
@@ -207,6 +221,7 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
         body: JSON.stringify({
           [CHAMP_ADRESSE]: saisie,
           [CHAMP_JETON]: jeton,
+          ...(etiquette.current ? { [CHAMP_ETIQUETTE]: etiquette.current } : {}),
           ...(adresseCourriel ? { [CHAMP_COURRIEL]: adresseCourriel, [CHAMP_SUIVI]: caseCochee } : {}),
         }),
         signal: controle.signal,
@@ -273,6 +288,7 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
         body: JSON.stringify({
           [CHAMP_JETON_RAPPORT]: phase.jeton,
           [CHAMP_JETON]: jetonRobot,
+          ...(etiquette.current ? { [CHAMP_ETIQUETTE]: etiquette.current } : {}),
           [CHAMP_COURRIEL]: adresseCourriel,
           [CHAMP_SUIVI]: caseCochee,
         }),
