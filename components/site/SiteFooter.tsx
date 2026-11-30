@@ -136,6 +136,15 @@ export function SiteFooter() {
               <Link href="/plan-du-site" className="nv-pied-lien">
                 {navigation.piedPlanDuSite}
               </Link>
+              {/* Rouvre la fenetre de consentement de CookieYes : la classe cky-banner-element est
+                  son crochet officiel, elle n'a besoin d'aucun code a nous. Ce lien REMPLACE la
+                  pastille flottante, masquee dans globals.css parce qu'elle se posait sur le
+                  contenu. ⚠️ Le retrait doit rester aussi facile que le consentement (Loi 25) :
+                  si ce lien disparait, remettre la pastille. Libelle en dur, faute de champ au
+                  Studio ; a y passer le jour ou Lau veut le changer elle-meme. */}
+              <button type="button" className="nv-pied-lien cky-banner-element">
+                Gérer les témoins
+              </button>
             </div>
           </div>
         </div>

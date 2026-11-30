@@ -713,6 +713,27 @@
   .nv-cta-fields { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
+/* La pastille flottante de CookieYes (son bouton « revisiter »), fixee en bas a gauche de
+   l'ecran, se posait PAR-DESSUS le contenu : sur le verificateur elle couvrait les mots du bloc
+   qui demande le courriel, le seul endroit de la page qui demande quelque chose (constat de Lau
+   sur sa propre capture, 2026-11-29). Un rond fixe sur une page qui defile finit toujours par
+   couvrir quelque chose : on le retire, et l'acces passe par le pied de page.
+   ⚠️ Le retrait du consentement doit rester aussi facile que son don (Loi 25). Il l'est : le lien
+   « Gerer les temoins » du pied de page (components/site/SiteFooter.tsx) porte la classe
+   cky-banner-element, le crochet officiel de CookieYes, et rouvre exactement la meme fenetre.
+   Ne pas masquer cette pastille sans ce lien. */
+.cky-btn-revisit-wrapper { display: none !important; }
+
+/* Le lien du pied de page qui rouvre la fenetre des temoins est un <button> (il n'ouvre pas une
+   page) : on lui enleve l'apparence de bouton pour qu'il se lise comme ses voisins. */
+button.nv-pied-lien {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* ===== Banniere de consentement (CookieYes) aux couleurs de la marque =====
    Par defaut elle sort en bleu #1863DC, qui n'est pas notre navy. On la
    recolore ici plutot que dans leur tableau de bord : le style reste dans le
@@ -1281,6 +1302,8 @@
 }
 /* L'aide sous le champ et le texte sous la case : meme taille et meme couleur lisible que la mention. */
 .nv-verif-aide { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(12,25,47,.72); }
+/* L'aide passe maintenant AVANT l'etiquette : un peu d'air entre la raison et le champ. */
+.nv-verif-aide + .nv-verif-etiquette { margin-top: 12px; }
 /* La demande de consentement, presentee distinctement du champ (loi sur le prive, art. 14) : un
    trait la separe du champ et de son aide (regle 3 : il separe deux choses). */
 .nv-verif-consentement { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--hairline); }

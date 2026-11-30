@@ -162,6 +162,14 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
   // Ce que les champs annoncent aux lecteurs d'écran : la phrase visible, pas les 25 lignes repliées.
   const idMention = repli ? "verif-mention-resume" : "verif-mention";
   const idMentionCourriel = apresResultat ? "verif-mention-apres" : repli ? "verif-mention-resume" : "verif-mention-courriel";
+  // Le bloc d'APRÈS RÉSULTAT affichait les 138 mots de la mention À PLAT, juste sous le bouton,
+  // alors que le formulaire du haut applique déjà le patron par couches de Martin. Même patron ici :
+  // premier niveau visible, repli IMMÉDIATEMENT dessous. Aucun mot ne change et rien ne disparaît.
+  // Même garde-fou que plus haut : sans résumé ou sans libellé de repli, la mention reste entière.
+  // Pourquoi : dans ce bloc il y avait 30 mots pour donner envie et 179 pour mettre en garde, et le
+  // bouton se retrouvait repoussé hors de l'écran (capture de Lau, 2026-11-29).
+  const resumeApres = rc?.mentionResume?.trim() ?? "";
+  const repliApres = Boolean(resumeApres && libelleRepli);
 
   function montrerErreur(message: string, champ: Champ = "adresse") {
     setErreur((avant) => ({ texte: message, n: (avant?.n ?? 0) + 1, champ }));
@@ -329,6 +337,13 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
   // 2026-11-26). Un seul des deux est rendu à la fois, donc les identifiants restent uniques.
   const champsCourriel = rc ? (
     <>
+      {/* L'aide est AVANT le champ (2026-11-29) : elle donne la raison d'inscrire son courriel, et
+          une raison se lit avant le geste, pas après. Posée sous le champ, elle ajoutait en plus
+          trois lignes entre le champ et le bouton, qui en comptait déjà treize. Reste liée au champ
+          par aria-describedby : l'ordre du DOM ne change rien pour un lecteur d'écran. */}
+      <p id="verif-aide-courriel" className="nv-verif-aide">
+        {rc.champAide}
+      </p>
       <label htmlFor="verif-courriel" className="nv-verif-etiquette">
         {rc.champLibelle}
       </label>
@@ -357,9 +372,6 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
         aria-describedby={`${erreur?.champ === "courriel" ? "verif-erreur-courriel " : ""}verif-aide-courriel ${idMentionCourriel}`}
         readOnly={enAnalyse}
       />
-      <p id="verif-aide-courriel" className="nv-verif-aide">
-        {rc.champAide}
-      </p>
       {erreur?.champ === "courriel" ? (
         <p key={erreur.n} id="verif-erreur-courriel" role="alert" className="nv-verif-erreur">
           {erreur.texte}
@@ -527,11 +539,25 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
                         {rc.apresBouton}
                       </button>
                     </div>
-                    <MentionVerificateur
-                      id="verif-mention-apres"
-                      texte={caseEnLigne ? rc.mention : rc.mentionSansCase}
-                      lien={t.mentionLien}
-                    />
+                    {repliApres ? (
+                      <>
+                        <MentionVerificateur id="verif-mention-apres" texte={resumeApres} lien="" />
+                        <details className="nv-repli nv-verif-mention-repli">
+                          <summary>{libelleRepli}</summary>
+                          <MentionVerificateur
+                            id="verif-mention-apres-complet"
+                            texte={caseEnLigne ? rc.mention : rc.mentionSansCase}
+                            lien={t.mentionLien}
+                          />
+                        </details>
+                      </>
+                    ) : (
+                      <MentionVerificateur
+                        id="verif-mention-apres"
+                        texte={caseEnLigne ? rc.mention : rc.mentionSansCase}
+                        lien={t.mentionLien}
+                      />
+                    )}
                     <AntiRobot action="verificateur-rapport" />
                   </form>
                 ) : null}
