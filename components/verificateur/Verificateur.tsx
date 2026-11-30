@@ -170,6 +170,9 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
   // bouton se retrouvait repoussé hors de l'écran (capture de Lau, 2026-11-29).
   const resumeApres = rc?.mentionResume?.trim() ?? "";
   const repliApres = Boolean(resumeApres && libelleRepli);
+  // Le bloc de demande de courriel est-il à l'écran ? Sert à deux endroits : pour l'afficher, et
+  // pour décoller la colonne de gauche le temps qu'il y soit (voir le data-courriel plus bas).
+  const demandeCourriel = Boolean(rc && apresResultat && phase.nom === "resultat" && phase.jeton && phase.envoi === "aucun");
 
   function montrerErreur(message: string, champ: Champ = "adresse") {
     setErreur((avant) => ({ texte: message, n: (avant?.n ?? 0) + 1, champ }));
@@ -377,6 +380,20 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
           {erreur.texte}
         </p>
       ) : null}
+      {/* La case de consentement reste AVANT le bouton. C'est une décision prise le 2026-11-30,
+          pas un reste du passé : la question avait été ouverte parce que le bloc repoussait le
+          bouton hors de l'écran, ce qui se règle ailleurs (voir data-courriel, plus bas).
+          En règle : la Loi 25 (art. 14) veut un consentement manifeste, libre et éclairé, demandé
+          en termes simples et présenté distinctement du reste ; la LCAP veut que la demande
+          elle-même nomme qui écrira, son adresse postale, et comment retirer son accord. Aucun des
+          deux n'impose un ordre à l'écran, mais les deux supposent que la personne ait vu la
+          demande avant de la donner.
+          Sous le bouton, la case ne servirait plus : on clique, le formulaire part, la case arrive
+          trop tard ; et au clavier la tabulation irait du champ au bouton sans jamais la
+          rencontrer. On y gagnerait peut-être des envois, on y perdrait les consentements, qui
+          sont toute la raison d'être de la case. Ne pas la déplacer sous le bouton.
+          Les 41 mots d'identification restent visibles eux aussi, et ne vont pas dans un repli :
+          ils ne sont pas du détail, ils font partie de ce que la demande doit énoncer. */}
       {caseEnLigne && courriel.trim() ? (
         <div className="nv-verif-consentement">
           <label className="nv-verif-case">
@@ -492,7 +509,15 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
 
       <section className="nv-verif-resultat" aria-busy={phase.nom === "analyse"} aria-labelledby="verif-titre">
         <div className="nv-verif-cadre">
-          <div className="nv-verif-synthese">
+          {/* data-courriel : la colonne de gauche est collante (position: sticky) pour garder la
+              synthèse en vue pendant qu'on lit les huit points. Quand le bloc de courriel s'ouvre,
+              elle devient plus haute que l'écran, et une colonne collante plus haute que l'écran ne
+              laisse jamais voir son bas : le bouton « Envoyer mon rapport » n'apparaissait qu'entre
+              3300 et 4350 px de défilement sur une page de 5300, c'est-à-dire plus bas que les huit
+              points, loin du champ qu'on vient de remplir (mesuré sur norvika.ca en 1280 × 900, le
+              2026-11-30). Tant que le bloc est là, on décolle la colonne : le bouton se retrouve
+              sous le champ, où on le cherche. */}
+          <div className="nv-verif-synthese" data-courriel={demandeCourriel ? "ouvert" : undefined}>
             <h2 id="verif-titre" ref={titreResultat} tabIndex={-1}>
               {rapport ? synthese(rapport, t) : phase.nom === "analyse" ? t.analyseTitre : t.listeTitre}
             </h2>
@@ -530,7 +555,7 @@ export function Verificateur({ t, lienRendezVous, adressePostale }: { t: PageVer
                     {texteEnvoi(phase.envoi, phase.courriel, phase.caseCochee)}
                   </p>
                 ) : null}
-                {rc && apresResultat && phase.nom === "resultat" && phase.jeton && phase.envoi === "aucun" ? (
+                {demandeCourriel && rc ? (
                   <form className="nv-verif-apres" onSubmit={envoyerApres} noValidate>
                     <p className="nv-verif-apres-titre">{rc.apresTitre}</p>
                     <div className="nv-verif-courriel">

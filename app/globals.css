@@ -1354,6 +1354,11 @@ button.nv-pied-lien {
   padding-bottom: 72px;
 }
 .nv-verif-synthese { position: sticky; top: 88px; }
+/* Une colonne collante plus haute que l'ecran ne laisse jamais voir son bas. Quand le bloc de
+   demande de courriel est ouvert, la colonne passe de 962 a 1197 px et le bouton d'envoi sort du
+   champ de vision pour de bon. On decolle la colonne le temps que le bloc y soit : le bouton
+   revient sous le champ. Le drapeau est pose dans Verificateur.tsx, qui explique la mesure. */
+.nv-verif-synthese[data-courriel="ouvert"] { position: static; }
 .nv-verif-synthese h2 {
   margin: 0;
   font-size: clamp(24px, 2.6vw, 32px);
