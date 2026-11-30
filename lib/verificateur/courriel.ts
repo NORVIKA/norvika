@@ -86,6 +86,22 @@ export function texteIdentification(textes: TextesCourriel): string {
   return remplir(textes.t.rapportCourriel!.caseIdentification, { adresse_postale: textes.adressePostale });
 }
 
+/**
+ * Le domaine analysé, écrit pour qu'un client de courriel n'en fasse PAS un lien.
+ * Gmail et Apple Mail rendent cliquable toute adresse écrite en texte, et lui imposent LEUR couleur
+ * de lien. Sur le bandeau bleu, « norvika.ca » ressortait donc bleu foncé souligné sur bleu, et ne
+ * se lisait plus (constat de Lau, 2026-11-29). Couper le domaine en deux nœuds de texte, au premier
+ * point, suffit à empêcher la détection : rien ne change à ce qui se lit, se copie ou s'imprime, et
+ * le <span> hérite de la couleur du titre.
+ * ⚠️ Reçoit et rend du HTML DÉJÀ ÉCHAPPÉ : rien de brut ne passe par ici (règle C7 de l'en-tête).
+ */
+function couperAutoLien(htmlEchappe: string, domaineEchappe: string): string {
+  const point = domaineEchappe.indexOf(".");
+  if (point <= 0) return htmlEchappe;
+  const coupe = `${domaineEchappe.slice(0, point)}<span>${domaineEchappe.slice(point)}</span>`;
+  return htmlEchappe.split(domaineEchappe).join(coupe);
+}
+
 /** Le courriel à la personne qui a demandé le rapport. `consentement` : la case a été cochée ET comptée. */
 export function courrielVisiteur(rapport: Rapport, textes: TextesCourriel, consentement: boolean): Message {
   const { t } = textes;
@@ -299,7 +315,7 @@ export function courrielVisiteur(rapport: Rapport, textes: TextesCourriel, conse
             </tr>
             <tr>
               <td class="pad" style="background: ${A.bleu}; border-radius: 22px 22px 0 0; padding: 32px 30px ${basDuBleu};">
-                <p class="titre" style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: bold; letter-spacing: -0.02em; color: #ffffff;">${esc(phraseSynthese)}</p>
+                <p class="titre" style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: bold; letter-spacing: -0.02em; color: #ffffff;">${couperAutoLien(esc(phraseSynthese), esc(domaine))}</p>
                 <p style="margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: #D3DBFF;">${esc(accompagnement)}</p>${schema}
               </td>
             </tr>
