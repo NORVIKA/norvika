@@ -160,6 +160,16 @@ export const ADRESSE_POLITIQUE = /(confidentialite|confidentialit%c3%a9|vie-priv
 /** Mots qui disent qu'une boîte flottante parle de témoins (bannière maison, sans outil connu). */
 export const TEXTE_BANNIERE = /(t[ée]moins|cookies?|traceurs)/i;
 
+/**
+ * Texte d'un bouton qui DONNE le consentement, en français et en anglais.
+ * Sert uniquement à reconnaître une bannière maison (voir SCRIPT_ACCUEIL) : un encadré fixe qui
+ * parle de confidentialité ET qui offre « Accepter » ou « Refuser » est une bannière, quel que
+ * soit le vocabulaire employé.
+ * Volontairement sans « ok » ni « continuer » seuls : trop de fenêtres ordinaires en portent un.
+ */
+export const TEXTE_ACCEPTE =
+  /\b(tout\s+accepter|accepter(\s+tout|\s+les\s+t[ée]moins)?|j['’]accepte|je\s+consens|consentir|accept(\s+all)?|allow(\s+all)?|(i\s+)?agree|got\s+it)\b/i;
+
 /** Ce qu'on cherche dans la politique (vérifications 4, 5 et 6). */
 export const MOTIFS_POLITIQUE = {
   responsable:

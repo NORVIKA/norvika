@@ -44,6 +44,7 @@ import type { Observations, Requete, Temoin } from "./analyse";
 import {
   ADRESSE_POLITIQUE,
   OUTILS_CONSENTEMENT,
+  TEXTE_ACCEPTE,
   TEXTE_BANNIERE,
   TEXTE_POLITIQUE,
   TEXTE_REFUS,
@@ -102,6 +103,7 @@ const POLITIQUES_DE_FOURNISSEURS = [
  */
 const SCRIPT_ACCUEIL = `(function (args) {
   var refus = new RegExp(args.refus, "i");
+  var accepte = new RegExp(args.accepte, "i");
   var banniere = new RegExp(args.banniere, "i");
   var politique = new RegExp(args.politique, "i");
   var adressePolitique = new RegExp(args.adressePolitique, "i");
@@ -138,6 +140,17 @@ const SCRIPT_ACCUEIL = `(function (args) {
     if (o.selecteurs.some(function (s) { return tousLes(s).length > 0; })) outils.push(o.nom);
   });
 
+  // Un encadré fixe offre-t-il un vrai choix (« Accepter » ou « Refuser ») ? Sert à reconnaître une
+  // bannière qui ne prononce aucun des mots de TEXTE_BANNIERE.
+  function choixConsentement(boite) {
+    var b = boite.querySelectorAll("button, a, [role=button], input[type=button], input[type=submit]");
+    for (var i = 0; i < b.length && i < 40; i++) {
+      var tx = texteDe(b[i]);
+      if (tx.length > 0 && tx.length <= 60 && (refus.test(tx) || accepte.test(tx))) return true;
+    }
+    return false;
+  }
+
   // Boîte flottante qui parle de témoins : on sonde quelques points de l'écran (bas, centre, haut)
   // et on remonte jusqu'à un ancêtre en position fixe ou collante.
   var maison = false;
@@ -151,7 +164,15 @@ const SCRIPT_ACCUEIL = `(function (args) {
         var pos = getComputedStyle(el).position;
         if (pos === "fixed" || pos === "sticky") {
           var t = (el.innerText || "").slice(0, 3000);
-          if (banniere.test(t) && el.querySelector("button, a, [role=button]")) maison = true;
+          // Deux chemins. Le premier, le mot « témoins », « cookies » ou « traceurs ».
+          // Le second (2026-12-02) : le vocabulaire de la confidentialité ET un bouton qui accepte
+          // ou qui refuse. Sans lui, une bannière correcte dont le texte ne nomme que les outils
+          // (« Votre choix de confidentialité : Google Analytics et le pixel Meta ») passait pour
+          // inexistante, et le rapport annonçait « aucune bannière » à quelqu'un qui en avait une.
+          // Un faux positif ici ne ment pas : sans bouton de refus visible, verifierBanniere rend
+          // « à vérifier », pas « en place ».
+          if (el.querySelector("button, a, [role=button]") &&
+              (banniere.test(t) || (politique.test(t) && choixConsentement(el)))) maison = true;
           break;
         }
       }
@@ -621,6 +642,7 @@ export async function observer(url: URL): Promise<Observations> {
         page,
         `${SCRIPT_ACCUEIL}(${JSON.stringify({
           refus: TEXTE_REFUS.source,
+          accepte: TEXTE_ACCEPTE.source,
           banniere: TEXTE_BANNIERE.source,
           politique: TEXTE_POLITIQUE.source,
           adressePolitique: ADRESSE_POLITIQUE.source,
