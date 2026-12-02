@@ -1,5 +1,6 @@
 "use client";
 
+import { ongletRdv } from "@/lib/lien-rdv";
 import { useId, useState, type FormEvent } from "react";
 import { AntiRobot, MESSAGE_JETON_ABSENT, attendreJetonAntiRobot, reinitialiserAntiRobot } from "@/components/site/AntiRobot";
 import { MentionCollecte } from "@/components/site/MentionCollecte";
@@ -50,6 +51,9 @@ export function ContactCTA() {
   const [nom, setNom] = useState("");
   const [courriel, setCourriel] = useState("");
   const [message, setMessage] = useState("");
+  // Kit d'autonomie : les choix du menu viennent du « Formulaire de contact » du Studio.
+  const types = t.champType ? (t.typesDemande ?? []) : [];
+  const [type, setType] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [champErreur, setChampErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -82,7 +86,7 @@ export function ContactCTA() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nom, courriel, message, [CHAMP_JETON]: jeton }),
+        body: JSON.stringify({ nom, courriel, type, message, [CHAMP_JETON]: jeton }),
       });
       reinitialiserAntiRobot(formulaire);
       if (!res.ok) {
@@ -104,6 +108,7 @@ export function ContactCTA() {
     setEnvoye(true);
     setNom("");
     setCourriel("");
+    setType("");
     setMessage("");
   }
 
@@ -167,8 +172,7 @@ export function ContactCTA() {
               href={LIEN_RDV}
               className="nv-lien-texte"
               style={{ color: "#F5F3EE" }}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...ongletRdv(LIEN_RDV)}
             >
               {t.lienTexte}
             </a>
@@ -235,6 +239,19 @@ export function ContactCTA() {
             {champErreur && (
               <p style={{ margin: "8px 0 0", fontSize: 13, color: "#ffd7cf" }}>{champErreur}</p>
             )}
+            {types.length ? (
+              <label style={{ ...etiquette, marginTop: 14 }}>
+                {t.champType}
+                <select value={type} onChange={(e) => setType(e.target.value)} style={champ}>
+                  <option value="" />
+                  {types.map((choix) => (
+                    <option key={choix} value={choix}>
+                      {choix}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <label style={{ ...etiquette, marginTop: 14 }}>
               {t.champMessage}
               <textarea

@@ -6,6 +6,7 @@
  */
 import { defineArrayMember, defineField } from 'sanity'
 
+import { champAfficher } from './kit-autonomie'
 import { AVIS_TITRE_PROTEGE, estProtege, idPublie, TITRES_PROTEGES } from '../titres-proteges'
 
 /** `initial` : valeur d'un document neuf (un document existant reçoit la sienne par un script). */
@@ -67,9 +68,14 @@ export function phrases(name: string, title: string, description: string, o: Opt
   })
 }
 
-/** L'interrupteur qui masque une section sans la supprimer. */
-export function afficher(description = 'Décochez pour retirer cette section du site sans perdre son contenu. Recochez pour la remettre.') {
-  return defineField({ name: 'afficher', title: 'Afficher cette section', type: 'boolean', initialValue: true, description })
+/**
+ * L'interrupteur qui masque une section sans la supprimer : celui du kit d'autonomie
+ * (champAfficher, kit-autonomie.ts), déclaré une seule fois. Une aide propre à la section
+ * remplace celle du kit au besoin (ex. : le fond vidéo de l'accueil).
+ */
+export function afficher(description?: string) {
+  const champ = champAfficher()
+  return description ? { ...champ, description } : champ
 }
 
 /* ---------------------------------------------------------------- liens */

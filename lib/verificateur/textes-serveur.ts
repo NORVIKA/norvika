@@ -27,7 +27,7 @@ export type TextesCourriel = {
 
 const REQUETE = `{
   "t": *[_id == "pageVerificateurLoi25"][0],
-  "parametres": *[_id == "parametres"][0]{ nom, nomLegal, adressePostale, courriel, lienRendezVous }
+  "parametres": *[_id == "parametres"][0]{ nom, nomLegal, adressePostale, courriel, "lienRendezVous": coalesce(boutonReservation.url, lienRendezVous) }
 }`;
 
 type Lu = {

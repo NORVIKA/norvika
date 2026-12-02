@@ -1,7 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "norvika",
-  "main": ".open-next/worker.js",
+  // Kit d'autonomie (2026-12-02) : custom-worker.ts sert le site par OpenNext comme avant, et
+  // appelle chaque nuit le Deploy Hook (secret DEPLOY_HOOK_URL) pour que les dates du bandeau et
+  // des horaires exceptionnels s'appliquent sans publication. Fiche :
+  // _admin/automatisations/reconstruction-de-nuit.md
+  "main": "custom-worker.ts",
+  "triggers": { "crons": ["10 5 * * *"] },
   "compatibility_date": "2025-03-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 

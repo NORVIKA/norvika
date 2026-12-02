@@ -5,6 +5,7 @@ import { Consentement } from "@/components/site/Consentement";
 import { FournisseurContenu } from "@/components/site/ContenuGlobal";
 import { SCRIPT_CONSENTEMENT_DEFAUT, idGaValide } from "@/lib/consentement";
 import { obtenirContenu, obtenirGlobal } from "@/lib/contenu";
+import { heuresSpecialesSchema } from "@/lib/kit-autonomie";
 import { imagePartage, partage } from "@/lib/meta";
 
 // Le design n'utilise Sora qu'en 600 (titres) et DM Sans qu'en 400/500/600.
@@ -140,6 +141,21 @@ export default async function RootLayout({
               areaServed: parametres.zonesDesservies.map((z) => ({ "@type": z.type, name: z.nom })),
               serviceType: parametres.typesDeService,
               founder: parametres.fondateurs.map((nom) => ({ "@type": "Person", name: nom })),
+              // Heures habituelles et exceptionnelles (kit d'autonomie) : seulement si elles existent.
+              // Une liste vide ferait dire à Google « jamais ouvert ».
+              ...(parametres.heuresOuverture?.length
+                ? {
+                    openingHoursSpecification: parametres.heuresOuverture.map((p) => ({
+                      "@type": "OpeningHoursSpecification",
+                      dayOfWeek: p.jours.map((j) => `https://schema.org/${j}`),
+                      opens: p.ouverture,
+                      closes: p.fermeture,
+                    })),
+                  }
+                : {}),
+              ...(heuresSpecialesSchema(parametres.horairesExceptionnels).length
+                ? { specialOpeningHoursSpecification: heuresSpecialesSchema(parametres.horairesExceptionnels) }
+                : {}),
               // Note Google, affichee sur l'accueil (section « Avis Google »).
               // Sert les extraits enrichis et les reponses des moteurs IA (GEO).
               aggregateRating: {

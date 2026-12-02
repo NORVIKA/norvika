@@ -1,3 +1,4 @@
+import { bandeauDuJour } from "@/lib/kit-autonomie";
 import "server-only";
 import { cache } from "react";
 
@@ -41,7 +42,7 @@ import type {
 
 const IMAGE = `{ "url": asset->url, "largeur": asset->metadata.dimensions.width, "hauteur": asset->metadata.dimensions.height, alt, "hotspot": hotspot{ x, y } }`;
 const URL = `asset->url`;
-const AVANT_APRES = `{ "avant": avant.${URL}, "avant2x": avant2x.${URL}, "apres": apres.${URL}, "apres2x": apres2x.${URL}, alt, adresse, legende }`;
+const AVANT_APRES = `{ afficher, "avant": avant.${URL}, "avant2x": avant2x.${URL}, "apres": apres.${URL}, "apres2x": apres2x.${URL}, alt, adresse, legende }`;
 // `_updatedAt` : la vraie date de modification, lue par le sitemap (même requête, aucun aller-retour de plus).
 const REALISATION = `{
   _updatedAt, "slug": slug.current, nom, secteur, categories, siteWeb, resume, besoin, mandat, resultat,
@@ -49,6 +50,15 @@ const REALISATION = `{
   "avantApres": avantApres${AVANT_APRES}, video
 }`;
 const SEO = `seoTitre, seoDescription, partageTitre, partageDescription, "partageImage": partageImage${IMAGE}`;
+
+/**
+ * Kit d'autonomie (2026-12-02) : le « Bouton de réservation » et le « Formulaire de contact » du
+ * Studio remplacent d'anciens champs, gardés cachés comme secours tant que le nouveau est vide.
+ * Les composants lisent toujours les mêmes clés (lienRendezVous, boutonRendezVous, merciTexte).
+ */
+const RDV_LIEN = `coalesce(boutonReservation.url, lienRendezVous)`;
+const RDV_TEXTE = `coalesce(*[_id == "parametres"][0].boutonReservation.texte, boutonRendezVous)`;
+const FORMULAIRE = `"merciTexte": coalesce(*[_id == "formulaireContact"][0].messageConfirmation, merciTexte), "typesDemande": *[_id == "formulaireContact"][0].typesDemande`;
 
 /** Le chemin de chaque page de service : l'adresse est une affaire de code (routes, redirections). */
 export const CHEMINS_SERVICES = {
@@ -59,9 +69,12 @@ export const CHEMINS_SERVICES = {
 } as const;
 
 const REQUETE = `{
-  "parametres": *[_id == "parametres"][0]{ ..., "imagePartage": imagePartage${IMAGE}, "logoEntete": logoEntete${IMAGE}, "logoPied": logoPied${IMAGE} },
-  "navigation": *[_id == "navigation"][0],
-  "blocContact": *[_id == "blocContact"][0],
+  "parametres": *[_id == "parametres"][0]{
+    ..., "imagePartage": imagePartage${IMAGE}, "logoEntete": logoEntete${IMAGE}, "logoPied": logoPied${IMAGE},
+    "lienRendezVous": ${RDV_LIEN}
+  },
+  "navigation": *[_id == "navigation"][0]{ ..., "boutonRendezVous": ${RDV_TEXTE} },
+  "blocContact": *[_id == "blocContact"][0]{ ..., ${FORMULAIRE} },
   "page404": *[_id == "page404"][0],
   "services": *[_type in ${JSON.stringify(Object.keys(CHEMINS_SERVICES))} && !(_id in path("drafts.**"))] | order(ordre asc){ _type, nom, accroche, detail },
   "accueil": *[_id == "pageAccueil"][0]{
@@ -83,7 +96,7 @@ const REQUETE = `{
   "membres": *[_type == "membre" && afficher != false && !(_id in path("drafts.**"))] | order(ordre asc){ _updatedAt, nom, role, texte, "photo": photo${IMAGE} },
   "realisationsPage": *[_id == "pageRealisations"][0]{ ..., ${SEO} },
   "realisations": *[_type == "realisation" && !(_id in path("drafts.**"))] | order(ordre asc)${REALISATION},
-  "contact": *[_id == "pageContact"][0]{ ..., ${SEO} },
+  "contact": *[_id == "pageContact"][0]{ ..., ${SEO}, ${FORMULAIRE} },
   "bienvenue": *[_id == "pageBienvenue"][0]{ ..., ${SEO} },
   "planDuSite": *[_id == "pagePlanDuSite"][0]{ ..., ${SEO} }
 }`;
@@ -164,5 +177,7 @@ export async function obtenirGlobal(): Promise<ContenuGlobal> {
     services: c.services,
     annee: anneeAuQuebec(),
     lienVerificateur: c.verificateur.lienPied,
+    // Filtré par la date du jour AU BUILD (comme `annee`) ; la reconstruction de nuit le refait.
+    annonce: bandeauDuJour(c.parametres.annonce),
   };
 }

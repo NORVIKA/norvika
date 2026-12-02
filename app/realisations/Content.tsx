@@ -7,7 +7,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { useReveal } from "@/lib/useReveal";
 import { AutresPages } from "@/components/site/AutresPages";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
-import { categories, visible, type CategorieId, type PageRealisations, type Realisation } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
+import { categories, type CategorieId, type PageRealisations, type Realisation } from "@/lib/types-contenu";
 
 type CategoryId = CategorieId;
 
@@ -129,7 +130,7 @@ function Page({ page, realisations }: { page: PageRealisations; realisations: Re
         </div>
       </section>
 
-      {visible(page.portfolio) ? (
+      {sectionVisible(page.portfolio) ? (
       <section style={{ background: "#0C192F", color: "#fff" }}>
         <div
           className="nv-shell"

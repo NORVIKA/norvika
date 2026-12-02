@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabaseService, verifierDebit } from "@/lib/rate-limit";
 import { CHAMP_JETON, verifierAntiRobot } from "@/lib/anti-robot";
-import { envoyerCourrielInterne, esc, gabarit, ligne, lienCourriel } from "@/lib/courriel";
+import { DESTINATAIRE, envoyerCourrielInterne, esc, gabarit, ligne, lienCourriel } from "@/lib/courriel";
+import { lireReglagesFormulaire, typeDemandeAccepte } from "@/lib/reglages-formulaire";
 import { champTexte, formeCourrielValide, ligneSimpleValide, lireCorpsJson, texteLongValide } from "@/lib/garde-formulaire";
 
 /**
@@ -110,6 +111,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: debit.raison }, { status: 429 });
   }
 
+  // Kit d'autonomie : l'adresse qui reçoit les demandes se change dans le Studio (« Formulaire de
+  // contact »), relue à chaque envoi par l'API CDN publique. Sanity muet ou adresse invalide : la
+  // constante DESTINATAIRE sert de secours. Lu AVANT l'écriture : un 503 ne laisse rien à moitié fait.
+  const cible = await lireReglagesFormulaire({
+    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
+    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production",
+    secours: DESTINATAIRE,
+  });
+  if (!cible) {
+    return NextResponse.json({ error: "Le formulaire est indisponible pour le moment. Écrivez-nous directement par courriel." }, { status: 503 });
+  }
+  // Un choix hors de la liste du Studio (formulaire trafiqué) est ignoré, jamais recopié.
+  const type = diagnostic ? null : typeDemandeAccepte(corps.donnees.type, cible);
+
   // Clé service_role, jamais exposée au navigateur : l'insertion ne dépend d'aucune politique RLS.
   const { error: dbError } = await supabaseService().from("contact_messages").insert({
     name: nom,
@@ -125,11 +140,13 @@ export async function POST(req: Request) {
 
   const lignes = [ligne("Nom", esc(nom)), ligne("Courriel", lienCourriel(courriel))];
   if (telephone) lignes.push(ligne("Téléphone", esc(telephone)));
+  if (type) lignes.push(ligne("Type de demande", esc(type)));
 
   if (diagnostic) {
     lignes.push(ligne("Résultat", esc(diagnostic.resultat)));
     diagnostic.barres.forEach((b) => lignes.push(ligne("", esc(b))));
     await envoyerCourrielInterne({
+      a: cible.destinataire,
       objet: `Diagnostic de ${nom}, Norvika`,
       repondreA: courriel,
       html: gabarit({
@@ -153,6 +170,7 @@ export async function POST(req: Request) {
   }
 
   await envoyerCourrielInterne({
+    a: cible.destinataire,
     objet: `Nouveau message de ${nom}, Norvika`,
     repondreA: courriel,
     html: gabarit({

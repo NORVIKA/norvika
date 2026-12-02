@@ -79,6 +79,7 @@ export const structure: StructureResolver = (S) =>
         ),
       S.divider(),
       unique(S, 'blocContact', 'Bloc de contact (bas de chaque page)', CommentIcon),
+      unique(S, 'formulaireContact', 'Formulaire de contact', EnvelopeIcon),
       unique(S, 'navigation', 'Menu et pied de page', MenuIcon),
       unique(S, 'parametres', 'Infos de l’entreprise', InfoOutlineIcon),
     ])

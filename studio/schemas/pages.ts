@@ -418,9 +418,13 @@ export const pageDiagnostic = defineType({
     ligne('carteMiroir', 'Titre de la 1re carte', 'Ex. : « Ce qu’on voit ».', { group: 'resultats' }),
     ligne('carteBonneNouvelle', 'Titre de la 2e carte', 'Ex. : « La bonne nouvelle ».', { group: 'resultats' }),
     ligne('carteSuite', 'Titre de la 3e carte', 'Ex. : « La suite ».', { group: 'resultats' }),
+    // sans-interrupteur : un résultat du quiz, montré selon les réponses ; caché, le quiz finirait sans résultat.
     { ...profil('profilSite', 'Résultat : le site freine le plus', 'Quand les questions 1 et 2 donnent le plus de points.'), group: 'resultats' },
+    // sans-interrupteur : un résultat du quiz, montré selon les réponses ; caché, le quiz finirait sans résultat.
     { ...profil('profilTemps', 'Résultat : le temps freine le plus', 'Quand les questions 3 et 4 donnent le plus de points.'), group: 'resultats' },
+    // sans-interrupteur : un résultat du quiz, montré selon les réponses ; caché, le quiz finirait sans résultat.
     { ...profil('profilImage', 'Résultat : l’image freine le plus', 'Quand les questions 5 et 6 donnent le plus de points.'), group: 'resultats' },
+    // sans-interrupteur : un résultat du quiz, montré selon les réponses ; caché, le quiz finirait sans résultat.
     { ...profil('profilAucun', 'Résultat : tout va bien', 'Quand le total des six premières questions est de 3 points ou moins.'), group: 'resultats' },
     ligne('formTitre', 'Titre du formulaire', 'L’offre d’analyse, sous les cartes du résultat.', { group: 'resultats' }),
     paragraphe('formTexte', 'Texte du formulaire', 'Ce que la personne recevra.', { group: 'resultats' }),
@@ -484,6 +488,7 @@ export const pageRealisations = defineType({
     grandTitre('h1Accent', 'Grand titre, fin en couleur', 'La fin du grand titre, en bleu (ex. : « confiance. »).', 'contenu'),
     paragraphe('intro', 'Texte sous le grand titre', 'Une phrase qui explique comment utiliser la page.', { group: 'contenu' }),
     ligne('filtreTout', 'Premier filtre', 'Le filtre qui montre tous les clients (ex. : « Tout »).', { group: 'contenu' }),
+    // sans-interrupteur : les noms des filtres, pas une section ; un filtre sans client ne s'affiche déjà pas.
     defineField({
       name: 'categories',
       title: 'Noms des filtres',
@@ -539,10 +544,30 @@ export const pageContact = defineType({
     ligne('champCourriel', 'Étiquette du courriel', 'Au-dessus de la case du courriel.', { group: 'formulaire' }),
     ligne('champTelephone', 'Étiquette du téléphone', 'Au-dessus de la case du téléphone.', { group: 'formulaire' }),
     ligne('champMessage', 'Étiquette du message', 'Au-dessus de la grande case du message.', { group: 'formulaire' }),
+    ligne('champType', 'Étiquette du menu « Type de demande »', 'Au-dessus du menu. Le menu paraît seulement si des choix existent dans « Formulaire de contact » (ex. : « Type de demande »).', {
+      group: 'formulaire',
+      requis: false,
+    }),
     ligne('bouton', 'Texte du bouton', 'Ex. : « Envoyer le message ».', { group: 'formulaire' }),
     ligne('boutonEnvoi', 'Texte pendant l’envoi', 'Ex. : « Envoi en cours… ».', { group: 'formulaire' }),
     ligne('merciTitre', 'Message de remerciement', 'Affiché à la place du formulaire une fois le message envoyé.', { group: 'formulaire' }),
-    paragraphe('merciTexte', 'Texte sous le remerciement', 'Ce qui se passe ensuite.', { group: 'formulaire', rows: 2 }),
+    // Remplacé par « Message affiché après l'envoi » du Formulaire de contact (kit d'autonomie, 2026-12-02).
+    paragraphe('merciTexte', 'Ancien texte sous le remerciement (remplacé)', 'Remplacé par « Message affiché après l’envoi », dans Formulaire de contact.', {
+      group: 'formulaire',
+      rows: 2,
+      hidden: true,
+      requis: false,
+    }),
+    section(
+      'horaires',
+      'Heures',
+      'Vos heures habituelles et les fermetures à venir, sous les coordonnées. Les heures se changent dans « Infos de l’entreprise », onglet Heures et annonce.',
+      [
+        ligne('titre', 'Titre de la section', 'Ex. : « Heures d’ouverture ».'),
+        ligne('ferme', 'Mot pour un jour fermé', 'Affiché à côté d’un jour sans heures (ex. : « Fermé »).'),
+        ligne('titreExceptions', 'Titre des fermetures à venir', 'Au-dessus des jours fériés et vacances annoncés (ex. : « À noter »). Affiché seulement s’il y en a.'),
+      ],
+    ),
     ...champsGoogle(),
   ],
   preview: { prepare: () => ({ title: 'Contact' }) },

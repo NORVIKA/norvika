@@ -1,9 +1,14 @@
 /**
+ * KIT D'AUTONOMIE NORVIKA : les gardes de contenu du Studio (source unique : _ressources/
+ * sanity-kit-autonomie/, reprises d'Immuart le 2026-11-21). Copié tel quel dans chaque site
+ * (sanity/schemas/regles.ts).
+ *
  * Les règles de contenu de Norvika, appliquées par le Studio AVANT la publication : les mêmes que
- * scripts/semer.ts et ../scripts/verifier-contenu.mjs (le semis, le site rendu, le Studio refusent
- * la même chose). Une règle qui change ici change dans les trois. Porté d'Immuart.
- * L'apostrophe droite n'est PAS refusée ici : le site la rend typographique à l'affichage
- * (lib/typographie.ts), donc le client peut taper ' comme il en a l'habitude.
+ * scripts/semer-sanity.mjs et scripts/verifier-contenu.mjs (le semis, le site rendu, le Studio
+ * refusent la même chose). Une règle qui change ici change dans les trois.
+ *
+ * Le client devient autonome, mais nos règles d'écriture suivent : un tiret long, une flèche ou le
+ * mot « univers » bloquent la publication avec un message qui dit quoi faire.
  */
 import type { Rule, SchemaTypeDefinition } from 'sanity'
 
@@ -20,9 +25,9 @@ export function verifierTexte(texte: string): true | string {
   return true
 }
 
-/** Avertissement (ne bloque pas) : une information qui reste à confirmer. */
+/** Avertissement (ne bloque pas) : une information que la cliente doit encore confirmer. */
 export function verifierAConfirmer(texte: string): true | string {
-  return A_CONFIRMER.test(texte) ? 'Information à confirmer : remplacez la partie entre crochets avant de publier.' : true
+  return A_CONFIRMER.test(texte) ? 'Information à confirmer : la partie entre crochets s’affiche en évidence sur le site tant qu’elle n’est pas remplacée.' : true
 }
 
 type Bloc = { _type?: string; children?: { text?: string }[] }

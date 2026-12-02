@@ -1,5 +1,6 @@
 "use client";
 
+import { ongletRdv } from "@/lib/lien-rdv";
 import Link from "next/link";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,12 +10,14 @@ import { useReveal } from "@/lib/useReveal";
 import { Roadmap, versRoadSteps } from "@/components/site/Roadmap";
 import { AutresPages } from "@/components/site/AutresPages";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
-import { positionFocale, visible, type Avis, type PageAccueil, type PageVerificateur } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
+import { positionFocale, type Avis, type PageAccueil, type PageVerificateur } from "@/lib/types-contenu";
 import { AnnonceVerificateur } from "@/components/verificateur/AnnonceVerificateur";
 import { Aimant } from "@/components/site/Aimant";
 import { VideoYoutube } from "@/components/site/VideoYoutube";
 import { BasculeAvantApres } from "@/components/site/BasculeAvantApres";
 import { FondVideo } from "@/components/site/FondVideo";
+import { CopieBandeau } from "@/components/site/BandeauAnnonce";
 // Tout le texte vient de l'« Accueil » du Studio ; les services, de leurs pages de service ;
 // les avis, des « Avis Google ».
 //
@@ -32,7 +35,7 @@ function Index({
   annonceVerificateur: PageVerificateur["blocSitesWeb"];
 }) {
   useReveal();
-  const { parametres, navigation, services } = useContenuGlobal();
+  const { parametres, navigation, services, annonce } = useContenuGlobal();
   const LIEN_RDV = parametres.lienRendezVous;
   // Pas de numéro 01, 02, 03 : les services sont parallèles, pas une suite (règle 3 de William).
   const SERVICES = services.map((s) => ({
@@ -83,6 +86,9 @@ function Index({
           borderBottom: "1px solid rgba(12,25,47,.1)",
         }}
       >
+        {/* La barre du haut est posée par-dessus : la copie invisible du bandeau d'annonce garde
+            le titre sous lui, quelle que soit sa longueur (components/site/BandeauAnnonce.tsx). */}
+        <CopieBandeau annonce={annonce} />
         <FondVideo donnees={page.heroVideo}>
         <div className="nv-shell"
           style={{
@@ -141,8 +147,7 @@ function Index({
                   fontSize: 15,
                   fontWeight: 600,
                 }}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...ongletRdv(LIEN_RDV)}
               >
                 {navigation.boutonRendezVous}
               </a>
@@ -170,7 +175,7 @@ function Index({
           qui parle et un avant/apres convainquent plus vite qu'un paragraphe.
           La section ne ralentit pas l'accueil malgre sa position : les deux
           lecteurs ne chargent rien de YouTube tant que personne ne clique. */}
-      {visible(page.videos) ? (
+      {sectionVisible(page.videos) ? (
       <section
         style={{
           borderBottom: "1px solid rgba(12,25,47,.1)",
@@ -250,7 +255,7 @@ function Index({
           bascule MONTRE le resultat. Deux natures de preuve, d'ou leur
           voisinage. Un seul exemple, assume au singulier : au deuxieme
           client, le titre passera au pluriel. */}
-      {visible(page.avantApres) ? (
+      {sectionVisible(page.avantApres) ? (
       <section
         style={{
           borderBottom: "1px solid rgba(12,25,47,.1)",
@@ -320,7 +325,7 @@ function Index({
       ) : null}
 
       {/* Quiz band */}
-      {visible(page.quiz) ? (
+      {sectionVisible(page.quiz) ? (
       <section
         style={{
           borderBottom: "1px solid rgba(12,25,47,.1)",
@@ -386,7 +391,7 @@ function Index({
       ) : null}
 
       {/* Logos */}
-      {visible(page.logos) ? (
+      {sectionVisible(page.logos) ? (
       <section
         style={{
           borderBottom: "1px solid rgba(12,25,47,.1)",
@@ -454,7 +459,7 @@ function Index({
       ) : null}
 
       {/* Services */}
-      {visible(page.services) ? (
+      {sectionVisible(page.services) ? (
       <section
         id="services"
         style={{
@@ -589,7 +594,7 @@ function Index({
       {annonceVerificateur.afficherAccueil !== false ? <AnnonceVerificateur annonce={annonceVerificateur} /> : null}
 
       {/* Comment ça marche */}
-      {visible(page.parcours) ? (
+      {sectionVisible(page.parcours) ? (
       <section
         style={{
           position: "relative",
@@ -641,7 +646,7 @@ function Index({
       ) : null}
 
       {/* Fondateurs */}
-      {visible(page.fondateurs) ? (
+      {sectionVisible(page.fondateurs) ? (
       <section style={{ background: "#0C192F", color: "#F5F3EE" }}>
         <div className="nv-shell nv-grid"
           style={{
@@ -737,7 +742,7 @@ function Index({
       ) : null}
 
       {/* Avis Google */}
-      {visible(page.avis) && AVIS.length ? (
+      {sectionVisible(page.avis) && AVIS.length ? (
       <section
         id="realisations"
         style={{

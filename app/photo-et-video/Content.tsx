@@ -8,7 +8,8 @@ import { Roadmap, versRoadSteps } from "@/components/site/Roadmap";
 import { AutresPages } from "@/components/site/AutresPages";
 import { HeroService } from "@/components/site/HeroService";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
-import { visible, type PagePhotoVideo } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
+import { type PagePhotoVideo } from "@/lib/types-contenu";
 import { useReveal } from "@/lib/useReveal";
 const cardStyle: React.CSSProperties = {
   padding: "34px 30px",
@@ -61,7 +62,7 @@ function Page({ page }: { page: PagePhotoVideo }) {
         }
       />
 
-      {visible(page.reconnaissez) ? (
+      {sectionVisible(page.reconnaissez) ? (
       <section
         style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#fff" }}
       >
@@ -155,7 +156,7 @@ function Page({ page }: { page: PagePhotoVideo }) {
       </section>
       ) : null}
 
-      {visible(page.capte) ? (
+      {sectionVisible(page.capte) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2
@@ -182,7 +183,7 @@ function Page({ page }: { page: PagePhotoVideo }) {
       </section>
       ) : null}
 
-      {visible(page.parcours) ? (
+      {sectionVisible(page.parcours) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#fff" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2
@@ -203,7 +204,7 @@ function Page({ page }: { page: PagePhotoVideo }) {
       </section>
       ) : null}
 
-      {visible(page.differemment) ? (
+      {sectionVisible(page.differemment) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2
@@ -230,7 +231,7 @@ function Page({ page }: { page: PagePhotoVideo }) {
       </section>
       ) : null}
 
-      {visible(page.tournage) ? (
+      {sectionVisible(page.tournage) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#fff" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <div

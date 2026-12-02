@@ -17,7 +17,7 @@ async function videos(): Promise<{ youtubeId: string; format: FormatVideo }[]> {
   const toutes = [
     // L'accueil affiche ses vidéos en vertical (app/Content.tsx).
     ...(accueil.videos?.liste ?? []).map((v) => ({ youtubeId: v.youtubeId, format: "vertical" as const })),
-    ...realisations.flatMap((r) => (r.video ? [{ youtubeId: r.video.youtubeId, format: r.video.format ?? ("horizontal" as const) }] : [])),
+    ...realisations.flatMap((r) => (r.video?.youtubeId ? [{ youtubeId: r.video.youtubeId, format: r.video.format ?? ("horizontal" as const) }] : [])),
   ].filter((v) => ID_YOUTUBE_VALIDE.test(v.youtubeId));
   return [...new Map(toutes.map((v) => [fichierVignette(v.youtubeId, v.format), v])).values()];
 }

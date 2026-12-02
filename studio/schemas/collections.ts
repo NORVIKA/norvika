@@ -4,7 +4,7 @@
  */
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
-import { lien, ligne, paragraphe, photo } from './champs'
+import { afficher, lien, ligne, paragraphe, photo } from './champs'
 
 const ordre = (description = 'Le plus petit chiffre s’affiche en premier (1, 2, 3...).') =>
   defineField({ name: 'ordre', title: 'Ordre d’affichage', type: 'number', description, validation: (r) => r.required().integer().min(0) })
@@ -105,6 +105,7 @@ export const realisation = defineType({
       description: 'Deux captures de la page complète, avant et après la refonte. Laissez vide pour ne pas afficher la bascule.',
       options: { collapsible: true, collapsed: true },
       fields: [
+        afficher('Décochez pour retirer la bascule de la fiche sans perdre les captures.'),
         photo('avant', 'Capture avant', 'La page complète de l’ancien site.', { alt: false, requis: false }),
         photo('avant2x', 'Capture avant, haute définition', 'La même capture en double taille, pour les écrans très nets. Facultative.', { alt: false, requis: false }),
         photo('apres', 'Capture après', 'La page complète du nouveau site.', { alt: false, requis: false }),
@@ -122,6 +123,7 @@ export const realisation = defineType({
       description: 'Une vidéo YouTube montrée sur la fiche, chargée seulement au clic. Laissez vide pour ne pas en afficher.',
       options: { collapsible: true, collapsed: true },
       fields: [
+        afficher('Décochez pour retirer la vidéo de la fiche sans perdre son identifiant.'),
         ligne('youtubeId', 'Identifiant YouTube', 'Les caractères après « v= » ou après « shorts/ » dans l’adresse de la vidéo.', { requis: false }),
         ligne('titre', 'Titre de la vidéo', 'Lu par les lecteurs d’écran.', { requis: false }),
         paragraphe('legende', 'Légende', 'La phrase sous la vidéo.', { requis: false, rows: 2 }),

@@ -82,7 +82,10 @@
     scroll-behavior: smooth;
     /* La barre du haut est fixe : une ancre, un element qui recoit le focus clavier ou un
        scrollIntoView s'arretent sous elle, jamais derriere (WCAG 2.4.11). */
-    scroll-padding-top: var(--nv-entete-h);
+    /* Avec un bandeau d'annonce, la barre est plus haute : SiteHeader publie sa hauteur reelle
+       (--nv-bandeau-h, mesuree, car le texte peut prendre de une a cinq lignes). Sans JavaScript :
+       60 px, comme avant le bandeau. */
+    scroll-padding-top: calc(var(--nv-entete-h) + var(--nv-bandeau-h, 0px));
   }
 
   body {
@@ -182,6 +185,38 @@
    z-index 40 : au-dessus du contenu (fond video 0 et 1, parcours 2 et 3), sous CookieYes (releve
    sur norvika.ca : banniere 9 999 999, bouton du bas a gauche 999 999, fenetre 999 999 999). */
 .nv-entete-cale { flex: none; height: var(--nv-entete-h); }
+/* ===== Bandeau d'annonce (kit d'autonomie, components/site/BandeauAnnonce.tsx), declare UNE fois =====
+   2026-12-02. Une ligne creme DANS la barre fixe, au-dessus du logo : un seul element fixe, qui se
+   cache et revient d'un bloc au defilement. Bleu marine sur creme : 15,8:1 (meme paire que le
+   bouton creme, mesuree le 2026-11-23). La cale garde une copie invisible (.nv-bandeau-copie) :
+   le haut de la page ne passe jamais dessous, meme sur deux lignes au telephone. Menu ouvert :
+   le bandeau RESTE (avant, il etait retire et le bouton du menu remontait de 57 px, hors du doigt ;
+   constat de Pixel, 2026-12-02). Le panneau soustrait sa hauteur (max-height plus bas). */
+.nv-entete-cale-groupe { flex: none; }
+.nv-bandeau-copie { visibility: hidden; }
+.nv-bandeau {
+  margin: 0;
+  padding: 8px 24px;
+  background: var(--cream);
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+}
+.nv-bandeau-lien {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .nv-bandeau-lien { transition: text-decoration-thickness .15s ease; }
+  .nv-bandeau-lien:hover { text-decoration-thickness: 2px; }
+}
+.nv-bandeau-lien:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
 .nv-entete {
   position: fixed;
   top: 0;
@@ -256,7 +291,7 @@
 .nv-burger-panel {
   flex-direction: column;
   gap: 4px;
-  max-height: calc(100dvh - var(--nv-entete-h));
+  max-height: calc(100dvh - var(--nv-entete-h) - var(--nv-bandeau-h, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 8px 18px 18px;
@@ -1369,8 +1404,8 @@ button.nv-pied-lien {
 }
 /* Le titre du resultat recoit le focus par programme (tabindex -1, jamais atteint au clavier) : pas
    de contour, il n'est pas une commande. Marge pour passer sous l'en-tete colle a l'arrivee. */
-/* 36 px, plus les 60 px de scroll-padding-top de la page (barre du haut fixe, 2026-11-23) :
-   le titre s'arrete a 96 px du haut, comme avant. */
+/* 36 px, plus le scroll-padding-top de la page (barre du haut fixe, 2026-11-23 : 60 px, plus le
+   bandeau d'annonce quand il est affiche) : le titre s'arrete a 96 px sous le haut de la barre. */
 .nv-verif-synthese h2 { scroll-margin-top: 36px; }
 .nv-verif-synthese h2:focus,
 .nv-verif-synthese h2:focus-visible { outline: none !important; box-shadow: none !important; }
@@ -1567,3 +1602,39 @@ button.nv-pied-lien {
   .nv-verif-barre::after { animation: none; width: 100%; opacity: .5; }
   .nv-etat-attente { animation: none; }
 }
+
+/* ===== Section Heures de la page Contact (app/contact/SectionHeures.tsx), declaree UNE fois =====
+   2026-12-02, kit d'autonomie. Meme etiquette que les coordonnees juste au-dessus (petites
+   capitales grises), puis une grille jours / heures en chiffres tabulaires, sans trait entre les
+   lignes. Les fermetures a venir dans un bloc creme, seulement s'il y en a. */
+.nv-heures { margin-top: 2.5rem; }
+.nv-heures-titre {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.nv-heures-liste {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 2rem;
+  row-gap: .5rem;
+  max-width: 26rem;
+  margin: .75rem 0 0;
+}
+.nv-heures-ligne { display: contents; }
+.nv-heures-ligne dt { font-weight: 500; color: var(--foreground); }
+.nv-heures-ligne dd { margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.nv-heures-ligne dd[data-ferme] { color: var(--muted-foreground); }
+.nv-heures-exceptions {
+  max-width: 26rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--cream);
+}
+.nv-heures-exceptions h3 { margin: 0; font-size: .875rem; font-weight: 600; color: var(--foreground); }
+.nv-heures-exceptions ul { margin: .375rem 0 0; padding: 0; list-style: none; }
+.nv-heures-exceptions li { font-size: .9375rem; line-height: 1.5; color: var(--foreground); }

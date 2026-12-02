@@ -23,6 +23,8 @@ const CLES_INTACTES = new Set([
   "courriel",
   "siteWeb",
   "lienRendezVous",
+  // Comparés au caractère près par la route du formulaire (typeDemandeAccepte) : jamais retouchés.
+  "typesDemande",
   "lienPortfolio",
   "seoTitre",
   "seoDescription",

@@ -1,5 +1,7 @@
 "use client";
 
+import { ongletRdv } from "@/lib/lien-rdv";
+import { sectionVisible } from "@/lib/kit-autonomie";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useReveal } from "@/lib/useReveal";
@@ -272,7 +274,7 @@ export default function Page({ client, page }: { client: Realisation; page: Page
             <p style={blockText}>{client.mandat}</p>
           </article>
 
-          {client.avantApres ? (
+          {sectionVisible(client.avantApres) && client.avantApres?.avant && client.avantApres.apres ? (
             <figure data-reveal style={{ margin: "44px 0 0" }}>
               <BasculeAvantApres
                 avant={client.avantApres.avant}
@@ -297,7 +299,7 @@ export default function Page({ client, page }: { client: Realisation; page: Page
             </figure>
           ) : null}
 
-          {client.video ? (
+          {sectionVisible(client.video) && client.video?.youtubeId ? (
             <figure data-reveal style={{ margin: "44px 0 0" }}>
               <VideoYoutube
                 youtubeId={client.video.youtubeId}
@@ -385,7 +387,8 @@ export default function Page({ client, page }: { client: Realisation; page: Page
                 fontSize: 15,
                 fontWeight: 600,
               }}
-             target="_blank" rel="noopener noreferrer">
+              {...ongletRdv(LIEN_RDV)}
+            >
               {navigation.boutonRendezVous}
             </a>
           </div>

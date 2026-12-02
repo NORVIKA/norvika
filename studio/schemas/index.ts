@@ -1,5 +1,5 @@
 import { avis, membre, realisation } from './collections'
-import { blocContact, navigation, page404, parametres } from './globaux'
+import { blocContact, navigation, page404, parametres, plageHoraire } from './globaux'
 import {
   pageAccueil,
   pageAutomatisation,
@@ -13,6 +13,8 @@ import {
   pageRealisations,
   pageSitesWeb,
 } from './pages'
+import { typesKitAutonomie } from './kit-autonomie'
+import { avecAideDuKit } from './aide-kit'
 import { appliquerGardes } from './regles'
 import { pageVerificateurLoi25 } from './verificateur'
 
@@ -37,6 +39,8 @@ export const typesDuSchema = appliquerGardes([
   realisation,
   membre,
   avis,
+  plageHoraire,
+  ...avecAideDuKit(typesKitAutonomie),
 ])
 
 /**
@@ -61,4 +65,5 @@ export const SANS_CREATION = [
   'parametres',
   'navigation',
   'blocContact',
+  'formulaireContact',
 ]

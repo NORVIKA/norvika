@@ -1,3 +1,5 @@
+import type { BandeauAnnonce, HoraireExceptionnel } from "@/lib/kit-autonomie";
+
 /**
  * La forme du contenu lu dans Sanity (voir lib/contenu.ts pour la requête). Fichier sans
  * dépendance serveur : les composants « client » importent ces types.
@@ -26,9 +28,9 @@ export type Seo = {
 /** Un document de page : ses champs Google, et sa date de dernière modification (sitemap). */
 export type DocumentPage = Seo & { _updatedAt: string };
 
-export type SectionListe = { afficher?: boolean | null; titre: string; phrases: string[] };
-export type SectionCartes = { afficher?: boolean | null; titre: string; cartes: Carte[] };
-export type SectionEtapes = { afficher?: boolean | null; titre: string; etapes: Etape[] };
+export type SectionListe = { afficher?: boolean; titre: string; phrases: string[] };
+export type SectionCartes = { afficher?: boolean; titre: string; cartes: Carte[] };
+export type SectionEtapes = { afficher?: boolean; titre: string; etapes: Etape[] };
 
 /* ---------------------------------------------------------------- global */
 
@@ -56,7 +58,15 @@ export type Parametres = {
   imagePartage: Image;
   logoEntete: Image;
   logoPied: Image;
+  /** Heures habituelles (jours en anglais, valeurs Schema.org). Vide : la section Heures ne paraît pas. */
+  heuresOuverture?: PlageHoraire[] | null;
+  /** Kit d'autonomie : fermetures et heures spéciales datées. */
+  horairesExceptionnels?: HoraireExceptionnel[] | null;
+  /** Kit d'autonomie : la ligne en haut de toutes les pages. */
+  annonce?: BandeauAnnonce | null;
 };
+
+export type PlageHoraire = { jours: string[]; ouverture: string; fermeture: string };
 
 export type Navigation = {
   liensMenu: Lien[];
@@ -104,7 +114,12 @@ export type BlocContact = {
   bouton: string;
   boutonEnvoi: string;
   merciTitre: string;
+  /** Le « Message affiché après l’envoi » du Formulaire de contact, sinon l'ancien texte. */
   merciTexte: string;
+  /** Étiquette du menu « Type de demande », affiché seulement si `typesDemande` a des choix. */
+  champType?: string | null;
+  /** Les choix du Formulaire de contact (kit d'autonomie). Vide : pas de menu. */
+  typesDemande?: string[] | null;
 };
 
 export type Page404 = {
@@ -133,6 +148,8 @@ export type ContenuGlobal = {
   annee: number;
   /** Le lien du pied de page vers le vérificateur Loi 25 (son texte vit dans la page du vérificateur). */
   lienVerificateur: string;
+  /** Le bandeau d'annonce À AFFICHER aujourd'hui (bandeauDuJour, au build), ou null. */
+  annonce: BandeauAnnonce | null;
 };
 
 /* ---------------------------------------------------------------- réalisations */
@@ -140,6 +157,7 @@ export type ContenuGlobal = {
 export type CategorieId = "site-web" | "photo-video" | "automatisation" | "formation";
 
 export type AvantApres = {
+  afficher?: boolean;
   avant: string;
   avant2x?: string | null;
   apres: string;
@@ -166,7 +184,7 @@ export type Realisation = {
   logoEchelle?: number | null;
   couverture?: Image | null;
   avantApres?: AvantApres | null;
-  video?: { youtubeId: string; titre: string; legende: string; format?: "vertical" | "horizontal" | null } | null;
+  video?: { afficher?: boolean; youtubeId: string; titre: string; legende: string; format?: "vertical" | "horizontal" | null } | null;
 };
 
 /* ---------------------------------------------------------------- pages */
@@ -184,7 +202,7 @@ export type PageAutomatisation = PageService & {
   reconnaissez: SectionListe;
   parcours: SectionEtapes;
   differemment: SectionCartes;
-  exemple: { afficher?: boolean | null; titre: string; texte: string };
+  exemple: { afficher?: boolean; titre: string; texte: string };
 };
 export type PagePhotoVideo = PageService & {
   heroLienTexte?: string | null;
@@ -192,12 +210,12 @@ export type PagePhotoVideo = PageService & {
   capte: SectionCartes;
   parcours: SectionEtapes;
   differemment: SectionCartes;
-  tournage: { afficher?: boolean | null; photo: Image; titre: string; texte: string };
+  tournage: { afficher?: boolean; photo: Image; titre: string; texte: string };
 };
 export type PageFormation = PageService & {
   reconnaissez: SectionListe;
   gains: SectionCartes;
-  enseigne: { afficher?: boolean | null; titre: string; libelleApres: string; liste: { titre: string; texte: string; apres: string }[] };
+  enseigne: { afficher?: boolean; titre: string; libelleApres: string; liste: { titre: string; texte: string; apres: string }[] };
   parcours: SectionEtapes;
   differemment: SectionCartes;
 };
@@ -206,7 +224,7 @@ export type Avis = { _updatedAt: string; nom: string; contexte: string; signatur
 
 /** La vidéo de fond du haut de l'accueil. Tout est facultatif : sans vidéo ni image, le fond reste uni. */
 export type FondVideo = {
-  afficher?: boolean | null;
+  afficher?: boolean;
   /** Adresses des fichiers MP4 (cdn.sanity.io). */
   ordinateur?: string | null;
   mobile?: string | null;
@@ -220,14 +238,14 @@ export type PageAccueil = DocumentPage & {
   heroTexte: string;
   heroBoutonSecondaire: string;
   heroVideo?: FondVideo | null;
-  videos: { afficher?: boolean | null; titre: string; sousTitre: string; bouton: string; liste: { youtubeId: string; titre: string; fiche?: string | null }[] };
-  avantApres: { afficher?: boolean | null; titre: string; sousTitre: string; texte: string; bouton: string; realisation: { slug: string; avantApres: AvantApres } };
-  quiz: { afficher?: boolean | null; titre: string; texte: string };
-  logos: { afficher?: boolean | null; titre: string; lien: string; liste: { nom: string; logoStyle: string; logo: Image }[] };
-  services: { afficher?: boolean | null; titre: string; ouvrir: string; fermer: string; lienPage: string };
-  parcours: { afficher?: boolean | null; titre: string; etapes: Etape[] };
-  fondateurs: { afficher?: boolean | null; titre: string; texte: string; legende: string; photo: Image; citation: string };
-  avis: { afficher?: boolean | null; titre: string; etoiles: string; note: string };
+  videos: { afficher?: boolean; titre: string; sousTitre: string; bouton: string; liste: { youtubeId: string; titre: string; fiche?: string | null }[] };
+  avantApres: { afficher?: boolean; titre: string; sousTitre: string; texte: string; bouton: string; realisation: { slug: string; avantApres: AvantApres } };
+  quiz: { afficher?: boolean; titre: string; texte: string };
+  logos: { afficher?: boolean; titre: string; lien: string; liste: { nom: string; logoStyle: string; logo: Image }[] };
+  services: { afficher?: boolean; titre: string; ouvrir: string; fermer: string; lienPage: string };
+  parcours: { afficher?: boolean; titre: string; etapes: Etape[] };
+  fondateurs: { afficher?: boolean; titre: string; texte: string; legende: string; photo: Image; citation: string };
+  avis: { afficher?: boolean; titre: string; etoiles: string; note: string };
 };
 
 type Reponse = { libelle: string; miroir: string; points: number };
@@ -272,11 +290,11 @@ export type PageEquipe = DocumentPage & {
   nom: string;
   h1: string;
   intro: string;
-  origine: { afficher?: boolean | null; titre: string; texte: string[] };
-  quiFaitQuoi: { afficher?: boolean | null; titre: string; photoAVenir: string };
-  ensemble: { afficher?: boolean | null; photo: Image; titre: string; texte: string };
+  origine: { afficher?: boolean; titre: string; texte: string[] };
+  quiFaitQuoi: { afficher?: boolean; titre: string; photoAVenir: string };
+  ensemble: { afficher?: boolean; photo: Image; titre: string; texte: string };
   croyances: SectionCartes;
-  conclusion: { afficher?: boolean | null; titre: string; texte: string };
+  conclusion: { afficher?: boolean; titre: string; texte: string };
 };
 
 export type PageRealisations = DocumentPage & {
@@ -287,7 +305,7 @@ export type PageRealisations = DocumentPage & {
   filtreTout: string;
   categories: { siteWeb: string; photoVideo: string; automatisation: string; formation: string };
   aucun: string;
-  portfolio: { afficher?: boolean | null; titre: string; bouton: string };
+  portfolio: { afficher?: boolean; titre: string; bouton: string };
   ficheSite: string;
   ficheBesoinTitre: string;
   ficheApercu: string;
@@ -314,6 +332,10 @@ export type PageContact = DocumentPage & {
   boutonEnvoi: string;
   merciTitre: string;
   merciTexte: string;
+  champType?: string | null;
+  typesDemande?: string[] | null;
+  /** Section Heures, sous les coordonnées. Les heures viennent des Infos de l'entreprise. */
+  horaires?: { afficher?: boolean; titre: string; ferme: string; titreExceptions: string } | null;
 };
 
 export type PagePlanDuSite = DocumentPage & {
@@ -334,14 +356,11 @@ export type PageBienvenue = DocumentPage & {
   boutonEnvoi: string;
   merciTitre: string;
   merciTexte: string;
-  outils: { afficher?: boolean | null; titre: string; texte: string; liste: Carte[]; propriete: string };
-  etapes: { afficher?: boolean | null; titre: string; liste: Carte[] };
-  paiement: { afficher?: boolean | null; titre: string; texte: string };
-  contact: { afficher?: boolean | null; titre: string; texte: string; libelleCourriel: string; libelleTelephone: string };
+  outils: { afficher?: boolean; titre: string; texte: string; liste: Carte[]; propriete: string };
+  etapes: { afficher?: boolean; titre: string; liste: Carte[] };
+  paiement: { afficher?: boolean; titre: string; texte: string };
+  contact: { afficher?: boolean; titre: string; texte: string; libelleCourriel: string; libelleTelephone: string };
 };
-
-/** Une section s'affiche sauf si l'interrupteur « Afficher cette section » est décoché. */
-export const visible = (s: { afficher?: boolean | null } | null | undefined): boolean => !!s && s.afficher !== false;
 
 /** Position du point focal d'une image, pour object-position (repli : la valeur d'avant). */
 export function positionFocale(image: Image | null | undefined, repli: string): string {
@@ -373,7 +392,7 @@ export type TextesVerification = { nom: string; pourquoi: string; article: strin
  *                   figurer dans la demande de consentement elle-même).
  */
 export type RapportCourriel = {
-  afficher?: boolean | null;
+  afficher?: boolean;
   afficherCase?: boolean | null;
   /**
    * La demande du courriel passe SOUS le résultat (2026-11-26) : le formulaire ne demande plus que
@@ -433,7 +452,7 @@ export type RapportCourriel = {
  * Éteint ou incomplet : rien ne s'affiche (voir blocSanctions, lib/verificateur/textes.ts).
  */
 export type SanctionsVerificateur = {
-  afficher?: boolean | null;
+  afficher?: boolean;
   titre?: string | null;
   /** Une ligne par montant ; les montants (15 000$, 2%) sont mis en gras à l'affichage. */
   montants?: string[] | null;
@@ -529,7 +548,7 @@ export type PageVerificateur = DocumentPage & {
   tiers: TextesVerification;
   https: TextesVerification;
   /** Annonce de l'outil : page Sites web (`afficher`) et accueil (`afficherAccueil`, absent = affiché). */
-  blocSitesWeb: { afficher?: boolean | null; afficherAccueil?: boolean | null; titre: string; texte: string; bouton: string };
+  blocSitesWeb: { afficher?: boolean; afficherAccueil?: boolean | null; titre: string; texte: string; bouton: string };
   lienPied: string;
   rapportCourriel?: RapportCourriel | null;
   sanctions?: SanctionsVerificateur | null;

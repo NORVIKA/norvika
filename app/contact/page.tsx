@@ -1,9 +1,11 @@
+import { ongletRdv } from "@/lib/lien-rdv";
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/site/SiteShell";
 import { obtenirContenu } from "@/lib/contenu";
 import { metaPage } from "@/lib/meta";
 import { lienTelephone } from "@/lib/telephone";
 import { ContactForm } from "./ContactForm";
+import { SectionHeures } from "./SectionHeures";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { contact, parametres } = await obtenirContenu();
@@ -66,12 +68,14 @@ export default async function ContactPage() {
                     {t.libelleRendezVous}
                   </dt>
                   <dd className="mt-1">
-                    <a href={rdvLink} target="_blank" rel="noopener noreferrer" className="text-base font-medium text-[var(--brand)] hover:underline">
+                    <a href={rdvLink} {...ongletRdv(rdvLink)} className="text-base font-medium text-[var(--brand)] hover:underline">
                       {t.lienRendezVous}
                     </a>
                   </dd>
                 </div>
               </dl>
+
+              <SectionHeures t={t.horaires} parametres={parametres} />
             </div>
 
             {/* Colonne formulaire */}

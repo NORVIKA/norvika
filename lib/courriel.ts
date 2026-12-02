@@ -120,8 +120,9 @@ async function appelerResend(
  * enregistré dans Supabase quand on arrive ici, donc un échec d'envoi se journalise sans faire
  * échouer la demande du visiteur.
  */
-export async function envoyerCourrielInterne({ objet, html, repondreA }: { objet: string; html: string; repondreA: string }): Promise<boolean> {
-  return (await appelerResend({ a: DESTINATAIRE, objet, html, repondreA }, { journal: "complet" })).ok;
+/** `a` : l'adresse du « Formulaire de contact » du Studio (route /api/contact) ; DESTINATAIRE sinon. */
+export async function envoyerCourrielInterne({ objet, html, repondreA, a = DESTINATAIRE }: { objet: string; html: string; repondreA: string; a?: string }): Promise<boolean> {
+  return (await appelerResend({ a, objet, html, repondreA }, { journal: "complet" })).ok;
 }
 
 /**

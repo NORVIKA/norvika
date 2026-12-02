@@ -1,5 +1,6 @@
 "use client";
 
+import { ongletRdv } from "@/lib/lien-rdv";
 import Link from "next/link";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
 import { FilAriane } from "@/components/site/FilAriane";
@@ -178,8 +179,7 @@ export function HeroService({
           <div style={{ margin: "26px 0 0", display: "flex", flexWrap: "wrap", gap: 12 }}>
             <a
               href={LIEN_RDV}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...ongletRdv(LIEN_RDV)}
               className="nv-btn-cream"
               style={{ padding: "14px 24px", borderRadius: 10, fontSize: 14.5, fontWeight: 600 }}
             >

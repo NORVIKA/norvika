@@ -3,7 +3,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { obtenirContenu } from "@/lib/contenu";
 import { imagePartage, partage } from "@/lib/meta";
 import { lienTelephone } from "@/lib/telephone";
-import { visible } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
 import { LeadForm } from "./LeadForm";
 
 // Page cachée de Google (lien envoyé aux nouveaux clients). Ses textes : page « Bienvenue » du
@@ -57,7 +57,7 @@ export default async function BienvenuePage() {
         </section>
 
         {/* OUTILS */}
-        {visible(t.outils) ? (
+        {sectionVisible(t.outils) ? (
         <section className="border-b border-[var(--hairline)] bg-[var(--background)]">
           <div className="mx-auto max-w-5xl px-6 py-20 md:py-24">
             <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[var(--foreground)] md:text-4xl">
@@ -84,7 +84,7 @@ export default async function BienvenuePage() {
         ) : null}
 
         {/* ÉTAPES */}
-        {visible(t.etapes) ? (
+        {sectionVisible(t.etapes) ? (
         <section className="border-b border-[var(--hairline)] bg-[var(--cream)]">
           <div className="mx-auto max-w-5xl px-6 py-20 md:py-24">
             <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[var(--foreground)] md:text-4xl">
@@ -106,7 +106,7 @@ export default async function BienvenuePage() {
         ) : null}
 
         {/* PAIEMENT */}
-        {visible(t.paiement) ? (
+        {sectionVisible(t.paiement) ? (
         <section className="border-b border-[var(--hairline)] bg-[var(--background)]">
           <div className="mx-auto max-w-4xl px-6 py-20 md:py-24">
             <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[var(--foreground)] md:text-4xl">
@@ -120,7 +120,7 @@ export default async function BienvenuePage() {
         ) : null}
 
         {/* CONTACT */}
-        {visible(t.contact) ? (
+        {sectionVisible(t.contact) ? (
         <section className="bg-[var(--primary)] text-white">
           <div className="mx-auto max-w-4xl px-6 py-20 md:py-24">
             <h2 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">

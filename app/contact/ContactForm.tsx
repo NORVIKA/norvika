@@ -13,6 +13,9 @@ export function ContactForm({ email, t }: { email: string; t: PageContact }) {
   const [courriel, setCourriel] = useState("");
   const [telephone, setTelephone] = useState("");
   const [message, setMessage] = useState("");
+  // Kit d'autonomie : les choix du menu viennent du « Formulaire de contact » du Studio.
+  const types = t.champType ? (t.typesDemande ?? []) : [];
+  const [type, setType] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [envoye, setEnvoye] = useState(false);
@@ -42,7 +45,7 @@ export function ContactForm({ email, t }: { email: string; t: PageContact }) {
     const res = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nom, courriel, telephone, message, [CHAMP_JETON]: jeton }),
+      body: JSON.stringify({ nom, courriel, telephone, type, message, [CHAMP_JETON]: jeton }),
     }).catch(() => null);
     setEnvoi(false);
     reinitialiserAntiRobot(formulaire);
@@ -64,6 +67,7 @@ export function ContactForm({ email, t }: { email: string; t: PageContact }) {
     setNom("");
     setCourriel("");
     setTelephone("");
+    setType("");
     setMessage("");
   }
 
@@ -117,6 +121,23 @@ export function ContactForm({ email, t }: { email: string; t: PageContact }) {
           className="mt-2 block w-full rounded-md border border-[var(--hairline)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--foreground)] focus:border-[var(--primary)]"
         />
       </label>
+      {types.length ? (
+        <label className="mt-5 block">
+          <span className="text-sm font-medium text-[var(--foreground)]">{t.champType}</span>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="mt-2 block w-full rounded-md border border-[var(--hairline)] bg-[var(--background)] px-3 py-2.5 text-sm text-[var(--foreground)] focus:border-[var(--primary)]"
+          >
+            <option value="" />
+            {types.map((choix) => (
+              <option key={choix} value={choix}>
+                {choix}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <label className="mt-5 block">
         <span className="text-sm font-medium text-[var(--foreground)]">{t.champMessage}</span>
         <textarea

@@ -5,6 +5,7 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
 import { ligne, lien, paragraphe, photo } from './champs'
+import { champHorairesExceptionnels } from './kit-autonomie'
 
 export const parametres = defineType({
   name: 'parametres',
@@ -14,6 +15,7 @@ export const parametres = defineType({
     { name: 'coordonnees', title: 'Coordonnées', default: true },
     { name: 'google', title: 'Google et partage' },
     { name: 'logos', title: 'Logos' },
+    { name: 'heures', title: 'Heures et annonce' },
   ],
   fields: [
     ligne('nom', 'Nom de l’entreprise', 'Le nom affiché à Google et dans les partages (ex. : « Norvika »).', { group: 'coordonnees' }),
@@ -44,9 +46,20 @@ export const parametres = defineType({
       'Tel qu’il doit s’afficher (ex. : « 438 522 4275 »). Affiché dans la barre du haut et sur la page Contact ; le lien d’appel est fait automatiquement.',
       { group: 'coordonnees' },
     ),
-    lien('lienRendezVous', 'Lien du calendrier de rendez-vous', 'L’adresse de la page où l’on réserve un appel de 30 minutes. Tous les boutons « Réserver mes 30 minutes » y mènent.', {
+    defineField({
+      name: 'boutonReservation',
+      title: 'Bouton de réservation',
+      type: 'lienAction',
       group: 'coordonnees',
+      description:
+        'Le bouton « Réserver » du menu et des pages : son texte, et la page où l’on réserve un appel. Une adresse d’un autre site s’ouvre dans un nouvel onglet.',
     }),
+    // Remplacé par « Bouton de réservation » (kit d'autonomie, 2026-12-02). Caché, gardé comme
+    // secours : le site lit coalesce(boutonReservation.url, lienRendezVous) (lib/contenu.ts).
+    {
+      ...lien('lienRendezVous', 'Ancien lien du calendrier (remplacé)', 'Remplacé par « Bouton de réservation ».', { group: 'coordonnees', requis: false }),
+      hidden: true,
+    },
     lien('lienPortfolio', 'Lien du portfolio photo et vidéo', 'L’adresse du portfolio complet, ouvert par les boutons « Voir le portfolio ».', { group: 'coordonnees' }),
     defineField({
       name: 'zonesDesservies',
@@ -107,8 +120,82 @@ export const parametres = defineType({
     photo('imagePartage', 'Image de partage par défaut', 'L’image montrée quand on partage une page qui n’a pas la sienne.', { group: 'google' }),
     photo('logoEntete', 'Logo de la barre du haut', 'Le logo horizontal (icône et nom côte à côte), en SVG de préférence.', { group: 'logos' }),
     photo('logoPied', 'Logo du pied de page', 'Le logo empilé (icône au-dessus du nom), en SVG de préférence.', { group: 'logos' }),
+    defineField({
+      name: 'heuresOuverture',
+      title: 'Heures d’ouverture',
+      type: 'array',
+      group: 'heures',
+      description:
+        'Vos heures habituelles, une ligne par plage (ex. : du lundi au vendredi, de 9:00 à 17:00). Lues par Google et affichées dans la section « Heures » de la page Contact. Gardez-les identiques à votre fiche Google. Un jour absent de la liste est affiché fermé.',
+      of: [defineArrayMember({ type: 'plageHoraire' })],
+    }),
+    champHorairesExceptionnels({ group: 'heures' }),
+    defineField({
+      name: 'annonce',
+      title: 'Bandeau d’annonce',
+      type: 'bandeauAnnonce',
+      group: 'heures',
+      description:
+        'Une ligne crème en haut de toutes les pages, seulement entre les dates choisies : fermeture, nouveauté, événement. Le site se met à jour chaque nuit, donc le bandeau apparaît et disparaît de lui-même.',
+    }),
   ],
   preview: { prepare: () => ({ title: 'Infos de l’entreprise' }) },
+})
+
+const HEURE = /^([01]\d|2[0-3]):[0-5]\d$/
+export const JOURS = [
+  { title: 'Lundi', value: 'Monday' },
+  { title: 'Mardi', value: 'Tuesday' },
+  { title: 'Mercredi', value: 'Wednesday' },
+  { title: 'Jeudi', value: 'Thursday' },
+  { title: 'Vendredi', value: 'Friday' },
+  { title: 'Samedi', value: 'Saturday' },
+  { title: 'Dimanche', value: 'Sunday' },
+]
+
+/** Une plage d'heures habituelles. Les jours sont en anglais dans la base : c'est la valeur que lit Google (Schema.org). */
+export const plageHoraire = defineType({
+  name: 'plageHoraire',
+  title: 'Plage d’heures',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'jours',
+      title: 'Jours',
+      type: 'array',
+      of: [defineArrayMember({ type: 'string' })],
+      options: { list: JOURS, layout: 'grid' },
+      description: 'Cochez les jours qui ont ces heures.',
+      validation: (r) => r.required().min(1).unique().error('Cochez au moins un jour.'),
+    }),
+    defineField({
+      name: 'ouverture',
+      title: 'Ouverture',
+      type: 'string',
+      description: 'Format 24 h, ex. : 09:00',
+      validation: (r) => r.required().regex(HEURE, { name: 'heure' }).error('Écrivez l’heure en format 24 h, ex. : 09:00'),
+    }),
+    defineField({
+      name: 'fermeture',
+      title: 'Fermeture',
+      type: 'string',
+      description: 'Format 24 h, ex. : 17:00',
+      validation: (r) => [
+        r.required().regex(HEURE, { name: 'heure' }).error('Écrivez l’heure en format 24 h, ex. : 17:00'),
+        r.custom((v, ctx) => {
+          const ouverture = (ctx.parent as { ouverture?: string } | undefined)?.ouverture
+          return typeof v !== 'string' || !ouverture || v > ouverture ? true : 'La fermeture doit venir après l’ouverture.'
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { jours: 'jours', ouverture: 'ouverture', fermeture: 'fermeture' },
+    prepare: ({ jours, ouverture, fermeture }) => ({
+      title: ((jours as string[] | undefined) ?? []).map((j) => JOURS.find((x) => x.value === j)?.title ?? j).join(', ') || 'Aucun jour',
+      subtitle: `${ouverture ?? '?'} à ${fermeture ?? '?'}`,
+    }),
+  },
 })
 
 const lienMenu = defineArrayMember({
@@ -139,8 +226,12 @@ export const navigation = defineType({
       of: [lienMenu],
       validation: (r) => r.min(1),
     }),
-    ligne('boutonRendezVous', 'Texte du bouton de rendez-vous', 'Le bouton qui ouvre le calendrier, dans le menu et sur les pages (ex. : « Réserver mes 30 minutes »).', {
+    // Remplacé par « Bouton de réservation » des Infos de l'entreprise (kit d'autonomie, 2026-12-02).
+    // Caché, gardé comme secours : le site lit coalesce(boutonReservation.texte, boutonRendezVous).
+    ligne('boutonRendezVous', 'Ancien texte du bouton de rendez-vous (remplacé)', 'Remplacé par « Bouton de réservation », dans Infos de l’entreprise.', {
       group: 'boutons',
+      hidden: true,
+      requis: false,
     }),
     ligne('boutonQuiz', 'Texte du bouton du quiz', 'Le bouton qui mène au diagnostic, en haut des pages de services (ex. : « Faire le quiz »).', { group: 'boutons' }),
     ligne('basculeAvant', 'Bouton « avant » de la bascule', 'Le bouton qui montre l’ancien site, dans la bascule avant / après (ex. : « Avant »).', { group: 'boutons' }),
@@ -263,10 +354,12 @@ export const blocContact = defineType({
     ligne('champNom', 'Étiquette du champ Nom', 'Au-dessus de la case du nom.'),
     ligne('champCourriel', 'Étiquette du champ Courriel', 'Au-dessus de la case du courriel.'),
     ligne('champMessage', 'Étiquette du champ Message', 'Au-dessus de la grande case du message.'),
+    ligne('champType', 'Étiquette du menu « Type de demande »', 'Au-dessus du menu. Le menu paraît seulement si des choix existent dans « Formulaire de contact » (ex. : « Type de demande »).', { requis: false }),
     ligne('bouton', 'Texte du bouton d’envoi', 'Ex. : « Envoyer ».'),
     ligne('boutonEnvoi', 'Texte du bouton pendant l’envoi', 'Affiché pendant que le message part (ex. : « Envoi en cours… »).'),
     ligne('merciTitre', 'Message de remerciement', 'Affiché à la place du formulaire une fois le message envoyé.'),
-    paragraphe('merciTexte', 'Texte sous le remerciement', 'Ce qui se passe ensuite, en une phrase.', { rows: 2 }),
+    // Remplacé par « Message affiché après l'envoi » du Formulaire de contact (kit d'autonomie, 2026-12-02).
+    paragraphe('merciTexte', 'Ancien texte sous le remerciement (remplacé)', 'Remplacé par « Message affiché après l’envoi », dans Formulaire de contact.', { rows: 2, hidden: true, requis: false }),
   ],
   preview: { prepare: () => ({ title: 'Bloc de contact' }) },
 })

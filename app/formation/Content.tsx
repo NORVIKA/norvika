@@ -9,7 +9,8 @@ import { Roadmap, versRoadSteps } from "@/components/site/Roadmap";
 import { useReveal } from "@/lib/useReveal";
 import { AutresPages } from "@/components/site/AutresPages";
 import { HeroService } from "@/components/site/HeroService";
-import { visible, type PageFormation } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
+import { type PageFormation } from "@/lib/types-contenu";
 
 // Tout le texte vient de la page « Formation » du Studio.
 function Page({ page }: { page: PageFormation }) {
@@ -30,7 +31,7 @@ function Page({ page }: { page: PageFormation }) {
         courante="/formation"
       />
 
-      {visible(page.reconnaissez) ? (
+      {sectionVisible(page.reconnaissez) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#ffffff" }}>
         <div className="nv-grid nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "88px 32px", display: "grid", gridTemplateColumns: ".85fr 1.15fr", gap: 56, alignItems: "start" }}>
           <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "clamp(28px,3.4vw,44px)", lineHeight: 1.08, letterSpacing: "-.03em" }}>
@@ -97,7 +98,7 @@ function Page({ page }: { page: PageFormation }) {
       </section>
       ) : null}
 
-      {visible(page.gains) ? (
+      {sectionVisible(page.gains) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2 style={{ margin: "0 0 44px", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "clamp(28px,3.4vw,44px)", lineHeight: 1.08, letterSpacing: "-.03em" }}>
@@ -130,7 +131,7 @@ function Page({ page }: { page: PageFormation }) {
       </section>
       ) : null}
 
-      {visible(page.enseigne) ? (
+      {sectionVisible(page.enseigne) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#ffffff" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2 style={{ margin: "0 0 44px", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "clamp(28px,3.4vw,44px)", lineHeight: 1.08, letterSpacing: "-.03em" }}>
@@ -172,7 +173,7 @@ function Page({ page }: { page: PageFormation }) {
       </section>
       ) : null}
 
-      {visible(page.parcours) ? (
+      {sectionVisible(page.parcours) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "clamp(28px,3.4vw,44px)", lineHeight: 1.08, letterSpacing: "-.03em" }}>
@@ -184,7 +185,7 @@ function Page({ page }: { page: PageFormation }) {
       </section>
       ) : null}
 
-      {visible(page.differemment) ? (
+      {sectionVisible(page.differemment) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#ffffff" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2 style={{ margin: "0 0 44px", fontFamily: "var(--font-display)", fontWeight: 600, fontSize: "clamp(28px,3.4vw,44px)", lineHeight: 1.08, letterSpacing: "-.03em" }}>

@@ -345,11 +345,13 @@ export const pageVerificateurLoi25 = defineType({
     }),
 
     /* ---------------------------------------------------------------- les 8 vérifications */
+    // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
     verification('temoins', '1. Témoins de suivi', 'Témoins de mesure ou de publicité déposés, et données envoyées, avant tout clic.', [
       etat('enPlace', 'En place', 'Aucun témoin de suivi, rien envoyé à un outil de mesure ou de publicité.'),
       etat('aCorriger', 'À corriger', 'Un témoin de suivi est déposé sans clic. {temoins} : les témoins ; {services} : les outils.'),
       etat('aVerifier', 'À vérifier', 'Aucun témoin, mais des envois vers un outil de mesure. {services} : les outils.', 4),
     ]),
+    // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
     verification('banniere', '2. Bannière de consentement', 'La bannière, et un bouton pour refuser au premier écran.', [
       etat('enPlace', 'En place', 'Une bannière avec un bouton de refus au premier écran. {outil} : l’outil reconnu ; {libelle_refus} : le texte du bouton.'),
       etat('ajoutSansBlocage', 'Ajout quand la bannière ne bloque rien', 'Ajouté au texte « En place » quand des témoins de suivi sont déposés malgré la bannière.', 2),
@@ -358,6 +360,7 @@ export const pageVerificateurLoi25 = defineType({
       etat('aCorrigerAbsente', 'À corriger, aucune bannière', 'Des outils de suivi, et aucune bannière.'),
       etat('aVerifier', 'À vérifier', 'Ce qui ressemble à une bannière, sans outil reconnu ni bouton de refus.'),
     ]),
+    // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
     verification('politique', '3. Politique de confidentialité', 'Un lien vers la politique sur la page d’accueil, et la page qui s’ouvre.', [
       etat('enPlace', 'En place', 'Le lien est trouvé et la page s’ouvre. {libelle_lien} : le texte du lien.'),
       etat('aCorrigerAbsente', 'À corriger, aucun lien', 'Aucun lien vers une politique sur l’accueil.'),
@@ -366,8 +369,11 @@ export const pageVerificateurLoi25 = defineType({
     ]),
     ...(
       [
+        // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
         ['responsable', '4. Responsable de la protection', 'Le titre du responsable et un moyen de le joindre, dans la politique.'],
+        // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
         ['transfert', '5. Hors du Québec', 'La mention que des renseignements peuvent être traités hors du Québec.'],
+        // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
         ['droits', '6. Droits des personnes', 'Les droits d’accès, de rectification et de retrait du consentement.'],
       ] as const
     ).map(([name, title, description]) =>
@@ -382,11 +388,13 @@ export const pageVerificateurLoi25 = defineType({
         ),
       ]),
     ),
+    // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
     verification('tiers', '7. Services externes', 'Polices Google, YouTube, Vimeo, Google Maps, réseaux sociaux chargés dès l’arrivée.', [
       etat('enPlace', 'En place', 'Aucun des services surveillés chargé avant un clic.'),
       etat('aCorriger', 'À corriger', 'Des services chargés dès l’arrivée, que la politique ne nomme pas. {services} : ces services.'),
       etat('aVerifier', 'À vérifier', 'Des services chargés dès l’arrivée, que la politique semble nommer. {services} : ces services.'),
     ]),
+    // sans-interrupteur : une vérification du rapport ; la cacher fausserait le résultat de l'analyse.
     verification('https', '8. HTTPS', 'Le site répond en https, et l’adresse en http y mène.', [
       etat('enPlace', 'En place', 'HTTPS, et l’adresse en http:// y redirige.'),
       etat('aCorrigerSansHttps', 'À corriger, pas de HTTPS', 'Le site ne répond pas en HTTPS, ou son certificat est invalide.'),

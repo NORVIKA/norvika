@@ -5,7 +5,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Roadmap, versRoadSteps } from "@/components/site/Roadmap";
 import { AutresPages } from "@/components/site/AutresPages";
 import { HeroService } from "@/components/site/HeroService";
-import { visible, type PageSitesWeb, type PageVerificateur } from "@/lib/types-contenu";
+import { sectionVisible } from "@/lib/kit-autonomie";
+import { type PageSitesWeb, type PageVerificateur } from "@/lib/types-contenu";
 import { AnnonceVerificateur } from "@/components/verificateur/AnnonceVerificateur";
 import { useReveal } from "@/lib/useReveal";
 
@@ -40,7 +41,7 @@ function Page({ page, annonceVerificateur }: { page: PageSitesWeb; annonceVerifi
         courante="/sites-web"
       />
 
-      {visible(page.reconnaissez) ? (
+      {sectionVisible(page.reconnaissez) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#ffffff" }}>
         <div className="nv-shell nv-grid"
           style={{
@@ -123,7 +124,7 @@ function Page({ page, annonceVerificateur }: { page: PageSitesWeb; annonceVerifi
       </section>
       ) : null}
 
-      {visible(page.parcours) ? (
+      {sectionVisible(page.parcours) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2
@@ -144,7 +145,7 @@ function Page({ page, annonceVerificateur }: { page: PageSitesWeb; annonceVerifi
       </section>
       ) : null}
 
-      {visible(page.differemment) ? (
+      {sectionVisible(page.differemment) ? (
       <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#ffffff" }}>
         <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "92px 32px" }}>
           <h2
@@ -181,7 +182,7 @@ function Page({ page, annonceVerificateur }: { page: PageSitesWeb; annonceVerifi
       </section>
       ) : null}
 
-      {visible(annonceVerificateur) ? <AnnonceVerificateur annonce={annonceVerificateur} /> : null}
+      {sectionVisible(annonceVerificateur) ? <AnnonceVerificateur annonce={annonceVerificateur} /> : null}
 
       <AutresPages courante="/sites-web" />
       </main>

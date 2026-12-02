@@ -1,8 +1,10 @@
 "use client";
 
+import { ongletRdv } from "@/lib/lien-rdv";
 import Link from "next/link";
 
 import { useEffect, useRef, useState } from "react";
+import { BandeauAnnonce, CopieBandeau } from "@/components/site/BandeauAnnonce";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
 import { LienTelephone } from "@/components/site/LienTelephone";
 
@@ -41,7 +43,7 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
   const [open, setOpen] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const barre = useRef<HTMLElement>(null);
-  const { parametres, navigation } = useContenuGlobal();
+  const { parametres, navigation, annonce } = useContenuGlobal();
 
   // Menu de téléphone ouvert (constat 8 de Pixel) : Échap le ferme et rend le focus au bouton,
   // et la page ne défile plus derrière (patron « body scroll lock » du CLAUDE.md).
@@ -60,6 +62,26 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
       document.removeEventListener("keydown", surTouche);
     };
   }, [open]);
+
+  // Hauteur réelle du bandeau d'annonce, publiée pour le CSS (--nv-bandeau-h) : scroll-padding-top
+  // et la hauteur du menu de téléphone en ont besoin, et elle varie de une à cinq lignes selon le
+  // texte et la largeur. Sans bandeau, la variable est retirée et le CSS retombe sur 0.
+  useEffect(() => {
+    const racine = document.documentElement;
+    const bandeau = barre.current?.querySelector<HTMLElement>(".nv-bandeau");
+    if (!bandeau) {
+      racine.style.removeProperty("--nv-bandeau-h");
+      return;
+    }
+    const publier = () => racine.style.setProperty("--nv-bandeau-h", `${bandeau.offsetHeight}px`);
+    publier();
+    const observateur = new ResizeObserver(publier);
+    observateur.observe(bandeau);
+    return () => {
+      observateur.disconnect();
+      racine.style.removeProperty("--nv-bandeau-h");
+    };
+  }, [annonce]);
 
   // Ton et position de la barre, selon le défilement.
   useEffect(() => {
@@ -125,7 +147,12 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
 
   return (
     <>
-      {surVideo ? null : <div className="nv-entete-cale" aria-hidden="true" />}
+      {surVideo ? null : (
+        <div className="nv-entete-cale-groupe" aria-hidden="true">
+          <CopieBandeau annonce={annonce} />
+          <div className="nv-entete-cale" />
+        </div>
+      )}
       <header
         ref={barre}
         className="nv-entete"
@@ -137,6 +164,7 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
         <a href="#contenu" className="nv-evitement">
           {navigation.lienEvitement}
         </a>
+        {annonce ? <BandeauAnnonce annonce={annonce} /> : null}
         <div className="nv-shell nv-header-shell">
           <Link href="/" className="nv-logo-lien">
             <img src={wordmark.url} alt={wordmark.alt ?? ""} width={158} height={26} />
@@ -152,8 +180,7 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
             <a
               href={LIEN_RDV}
               className="nv-btn-cream nv-header-cta"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...ongletRdv(LIEN_RDV)}
             >
               {navigation.boutonRendezVous}
             </a>
@@ -189,8 +216,7 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
               href={LIEN_RDV}
               onClick={() => setOpen(false)}
               className="nv-btn-cream nv-burger-cta"
-              target="_blank"
-              rel="noopener noreferrer"
+              {...ongletRdv(LIEN_RDV)}
             >
               {navigation.boutonRendezVous}
             </a>
