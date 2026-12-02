@@ -631,6 +631,23 @@ export async function observer(url: URL): Promise<Observations> {
     // --- 1. L'accueil -----------------------------------------------------------------------
     const adresseFinale = await ouvrirAccueil(page, url, restant, () => documentRefuse, sonde);
 
+    // La sonde du départ porte sur l'hôte TAPÉ, parce qu'elle part avant le navigateur : il le faut
+    // pour pouvoir dire « votre site n'est pas en https » quand https ne répond pas du tout.
+    // Mais le verdict, lui, doit porter sur l'hôte où le visiteur ABOUTIT, comme tout le reste du
+    // rapport. Les deux diffèrent dès qu'un site redirige son domaine nu vers www, et le cas s'est
+    // vu : « assurinvest.ca » redirige bien vers https, « www.assurinvest.ca » répond 200 en clair.
+    // Selon l'adresse tapée, le même site était donc « en place » ou « à corriger » (2026-12-02).
+    // Seconde sonde seulement si l'hôte a changé, lancée ici pour courir pendant les 8 s
+    // d'observation : elle n'ajoute aucune attente.
+    let hoteFinal = "";
+    try {
+      hoteFinal = new URL(adresseFinale).hostname;
+    } catch {
+      // Adresse finale illisible : on garde la sonde du départ.
+    }
+    const sondeFinale =
+      hoteFinal && hoteFinal.toLowerCase() !== url.hostname.toLowerCase() ? sonderHttp(hoteFinal, garde) : sonde;
+
     // --- 2. Huit secondes sans aucune interaction --------------------------------------------
     await new Promise((r) => setTimeout(r, Math.max(0, Math.min(OBSERVATION_MS, restant() - 3_000))));
     moment = "entre";
@@ -676,7 +693,7 @@ export async function observer(url: URL): Promise<Observations> {
       banniere: { outil: accueil.outils[0] ?? outilParScript ?? null, maison: accueil.maison, refus: accueil.refus },
       lienPolitique: accueil.lien,
       politique,
-      https: adresseFinale.startsWith("http://") ? "https-absent" : await sonde,
+      https: adresseFinale.startsWith("http://") ? "https-absent" : await sondeFinale,
     };
   } catch (e) {
     if (motifArret) throw arret(motifArret);

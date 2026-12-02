@@ -45,6 +45,11 @@ export type Observations = {
    * (délai, réseau). `texte` : null si la page ne se lit pas (PDF, erreur).
    */
   politique: { url: string; statut: number | null; texte: string | null } | null;
+  /**
+   * Ce que donne http:// sur l'hôte où le visiteur ABOUTIT (`adresseFinale`), pas sur celui qu'il a
+   * tapé : un site qui renvoie son domaine nu vers www doit être jugé sur le www, comme le reste du
+   * rapport (voir sondeFinale dans moteur.ts).
+   */
   https: "redirige" | "http-ferme" | "sans-redirection" | "https-absent" | "inconnu";
 };
 
