@@ -443,6 +443,13 @@ export type RapportCourriel = {
   invisibleCourriel: string;
   paragrapheSansCase: string;
   paragrapheAvecCase: string;
+  /**
+   * Au pied du courriel : de quelle loi viennent les numéros d'article des points à régler. Le
+   * courriel les affichait (« Art. 8 et 17 ») sans jamais nommer la loi, alors que la page le dit
+   * dans son avertissement complet. Vide : SOURCE_ARTICLES de lib/verificateur/courriel.ts, qui
+   * reprend la phrase de la page.
+   */
+  sourceArticles?: string | null;
   libellePolitique: string;
 };
 

@@ -37,6 +37,22 @@ import { VERIFICATIONS, type Etat, type EtatEnvoi, type Rapport } from "./types"
 export const PREFIXE_CONSENTEMENT = "[Vérificateur Loi 25] Consentement";
 
 /**
+ * De quelle loi viennent les numéros d'article des points à régler. Le courriel ne reprend que le
+ * PREMIER paragraphe de l'avertissement de la page (choix de Martin) et la phrase qui nomme la loi
+ * est le troisième : le rapport partait donc avec « Art. 8 et 17 » sous chaque point, sans jamais
+ * dire de quelle loi il s'agit. Phrase par défaut, celle que la page affiche déjà ; le Studio gagne
+ * dès que « De quelle loi viennent les articles cités » est rempli (rapportCourriel.sourceArticles).
+ *
+ * ⛔ Les articles cités sont ceux du SECTEUR PRIVÉ. Un organisme public, une municipalité par
+ *    exemple, relève de la Loi sur l'accès, où les mêmes obligations portent d'autres numéros. Le
+ *    vérificateur analyse une adresse, il ne peut pas savoir qui est derrière : nommer la loi est ce
+ *    qui permet au lecteur de voir que la citation ne le vise pas. Élargir la phrase aux organismes
+ *    publics est une décision de contenu, à faire relire par Martin, puis à écrire au Studio.
+ */
+const SOURCE_ARTICLES =
+  "Les articles cités sont ceux de la Loi sur la protection des renseignements personnels dans le secteur privé, modifiée par la Loi 25.";
+
+/**
  * Couleurs de la maquette A (2026-11-26, approuvée par Lau). Elle est plus vive que celle du site
  * (bleu #2340E8 et lime au lieu du marine #0C192F) : c'est un choix assumé pour le courriel, pas
  * un oubli. Les états gardent les couleurs de la page.
@@ -177,6 +193,9 @@ export function courrielVisiteur(rapport: Rapport, textes: TextesCourriel, conse
    */
   const aRegler = lignes.filter((l) => l.etat !== "en-place");
   const enPlace = lignes.filter((l) => l.etat === "en-place");
+  // Seuls les points à régler portent un numéro d'article : si aucun n'en porte, la phrase qui nomme
+  // la loi n'a rien à rattacher et reste dehors (rapport sans rien à corriger ni à vérifier).
+  const sourceArticles = aRegler.some((l) => l.article) ? (rc.sourceArticles?.trim() ?? "") || SOURCE_ARTICLES : "";
 
   /**
    * L'étiquette de la pastille de chaque constat : un numéro qui se suit pour « à corriger », un
@@ -341,6 +360,7 @@ export function courrielVisiteur(rapport: Rapport, textes: TextesCourriel, conse
             <tr>
               <td class="pad" style="padding: 20px 30px 0; font-size: 12px; line-height: 1.6; color: ${A.pied};">
                 ${esc(avertissement)}<br><br>
+                ${sourceArticles ? `${esc(sourceArticles)}<br><br>` : ""}
                 <strong>${esc(t.invisibleTitre)}&nbsp;:</strong> ${esc(rc.invisibleCourriel)}<br><br>
                 ${esc(pied(rapport, t))}<br><br>
                 ${esc(paragrapheCase)}<br><br>
@@ -371,6 +391,7 @@ export function courrielVisiteur(rapport: Rapport, textes: TextesCourriel, conse
     "",
     avertissement,
     "",
+    ...(sourceArticles ? [sourceArticles, ""] : []),
     `${t.invisibleTitre} : ${rc.invisibleCourriel}`,
     "",
     pied(rapport, t),

@@ -525,6 +525,12 @@ export const pageVerificateurLoi25 = defineType({
           'Avant le pied du courriel, quand la case a été cochée : il tient lieu de confirmation (« si ce n’est pas vous, répondez désabonnement »).',
           { rows: 5 },
         ),
+        paragraphe(
+          'sourceArticles',
+          'De quelle loi viennent les articles cités',
+          'Au pied du courriel, juste après l’avertissement. Les points à régler portent un numéro d’article (ex. : « Art. 8 et 17 ») que le courriel ne rattachait à aucune loi. Laissez vide pour la phrase par défaut, la même que celle de la page. À revoir avec Martin : les articles cités sont ceux du secteur privé, et un organisme public (municipalité, école, CPE) relève d’une autre loi.',
+          { requis: false, rows: 3 },
+        ),
         texteCourriel('libellePolitique', 'Libellé du lien vers la politique', 'Au pied du courriel, devant l’adresse de la politique (ex. : « Politique de confidentialité »).'),
       ],
     }),
