@@ -95,6 +95,7 @@ export const pageRealisations: Document = {
   ficheBesoinTitre: 'Le besoin',
   ficheApercu: 'Un aperçu du mandat.',
   ficheApercuBouton: 'Voir le portfolio complet',
+  ficheApercuBoutonMandat: 'Voir ce mandat sur notre portfolio',
   ficheMandatSurtitre: '02 · Notre mandat',
   ficheMandatTitre: "Ce qu'on a fait",
   ficheResultat: 'Le résultat',

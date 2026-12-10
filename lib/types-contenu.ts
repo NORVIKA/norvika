@@ -174,6 +174,8 @@ export type Realisation = {
   secteur: string;
   categories: CategorieId[];
   siteWeb?: string | null;
+  /** La page de ce mandat sur le portfolio. Vide : le bouton de la fiche ouvre l'accueil du portfolio. */
+  lienPortfolio?: string | null;
   resume: string;
   besoin: string;
   mandat: string;
@@ -310,6 +312,7 @@ export type PageRealisations = DocumentPage & {
   ficheBesoinTitre: string;
   ficheApercu: string;
   ficheApercuBouton: string;
+  ficheApercuBoutonMandat?: string | null;
   ficheMandatTitre: string;
   ficheResultat: string;
   ficheAppel: string;

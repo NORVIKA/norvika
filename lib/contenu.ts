@@ -45,7 +45,7 @@ const URL = `asset->url`;
 const AVANT_APRES = `{ afficher, "avant": avant.${URL}, "avant2x": avant2x.${URL}, "apres": apres.${URL}, "apres2x": apres2x.${URL}, alt, adresse, legende }`;
 // `_updatedAt` : la vraie date de modification, lue par le sitemap (même requête, aucun aller-retour de plus).
 const REALISATION = `{
-  _updatedAt, "slug": slug.current, nom, secteur, categories, siteWeb, resume, besoin, mandat, resultat,
+  _updatedAt, "slug": slug.current, nom, secteur, categories, siteWeb, lienPortfolio, resume, besoin, mandat, resultat,
   "logo": logo${IMAGE}, logoStyle, logoForme, logoEchelle, "couverture": couverture${IMAGE},
   "avantApres": avantApres${AVANT_APRES}, video
 }`;

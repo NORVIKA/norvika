@@ -512,6 +512,12 @@ export const pageRealisations = defineType({
     ligne('ficheBesoinTitre', 'Titre du besoin', 'Ex. : « Le besoin ».', { group: 'fiche' }),
     ligne('ficheApercu', 'Légende de la photo du mandat', 'Sous la photo de couverture (ex. : « Un aperçu du mandat. »).', { group: 'fiche' }),
     ligne('ficheApercuBouton', 'Bouton sous la photo du mandat', 'Ouvre le portfolio (ex. : « Voir le portfolio complet »).', { group: 'fiche' }),
+    ligne(
+      'ficheApercuBoutonMandat',
+      'Bouton quand le mandat a sa page sur le portfolio',
+      'Remplace le bouton ci-dessus sur les fiches dont « Page du mandat sur notre portfolio » est rempli, parce que « complet » devient faux quand le lien mène à un seul mandat. Laissez vide pour garder le même bouton partout.',
+      { group: 'fiche', requis: false },
+    ),
     ligne('ficheMandatSurtitre', 'Ancien petit titre du mandat (retiré)', 'Retiré du site le 2026-11-15 (règle d’agence 1 : pas de petit titre au-dessus d’un titre). Caché ici en attendant d’être vidé.', { group: 'fiche', hidden: true, requis: false }),
     ligne('ficheMandatTitre', 'Titre du mandat', 'Ex. : « Ce qu’on a fait ».', { group: 'fiche' }),
     ligne('ficheResultat', 'Titre du résultat', 'Le titre de l’encadré du résultat, en bas de chaque fiche (ex. : « Le résultat »).', { group: 'fiche' }),

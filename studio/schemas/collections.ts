@@ -54,6 +54,16 @@ export const realisation = defineType({
       group: 'fiche',
       requis: false,
     }),
+    /**
+     * Le bouton de la fiche ouvrait toujours l’accueil du portfolio : le visiteur devait y retrouver
+     * le mandat lui-même. Rempli, ce champ l’envoie directement sur la page du mandat.
+     */
+    lien(
+      'lienPortfolio',
+      'Page du mandat sur notre portfolio',
+      'L’adresse de la page de ce mandat sur notre portfolio (ex. : « https://norvika.myportfolio.com/acces-physio »). Laissez vide pour que le bouton ouvre l’accueil du portfolio.',
+      { group: 'fiche', requis: false },
+    ),
     paragraphe('resume', 'Résumé', 'Une ou deux phrases sous le nom. Sert aussi de description dans Google.', { group: 'fiche', rows: 2 }),
     paragraphe('besoin', 'Le besoin', 'Le point de départ : ce que le client vivait, ce qu’il lui fallait.', { group: 'fiche', rows: 6 }),
     paragraphe('mandat', 'Ce qu’on a fait', 'Le travail fait, concrètement.', { group: 'fiche', rows: 6 }),

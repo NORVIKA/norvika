@@ -40,6 +40,31 @@ export default function Page({ client, page }: { client: Realisation; page: Page
   const labelFor = (id: string) => categories(page).find((c) => c.id === id)?.label ?? id;
   const cover = client.couverture ? { url: client.couverture.url, alt: client.couverture.alt ?? "" } : null;
 
+  // Le bouton du portfolio vivait dans le bloc de la photo de couverture : pas de photo, pas de
+  // lien, et sept fiches photo et vidéo sur seize n'en affichaient aucun. Il est maintenant
+  // indépendant de la photo. Il ouvre la page du mandat dès que le Studio en donne une, sinon
+  // l'accueil du portfolio, et il reste hors des fiches qui ne sont pas des mandats photo et vidéo.
+  const pagePortfolio = client.lienPortfolio?.trim() ?? "";
+  const lienPortfolio = pagePortfolio || parametres.lienPortfolio;
+  const boutonPortfolio =
+    lienPortfolio && (pagePortfolio || client.categories.includes("photo-video")) ? (
+      <a
+        href={lienPortfolio}
+        target="_blank"
+        rel="noopener"
+        className="nv-cta-outline"
+        style={{
+          padding: "10px 16px",
+          borderRadius: 999,
+          border: "1px solid",
+          fontSize: 13.5,
+          fontWeight: 600,
+        }}
+      >
+        {(pagePortfolio ? page.ficheApercuBoutonMandat?.trim() : "") || page.ficheApercuBouton}
+      </a>
+    ) : null;
+
   return (
     <div style={{ position: "relative", overflowX: "hidden", background: "#fff" }}>
       <SiteHeader />
@@ -242,23 +267,13 @@ export default function Page({ client, page }: { client: Realisation; page: Page
                 }}
               >
                 <span>{page.ficheApercu}</span>
-                <a
-                  href={parametres.lienPortfolio}
-                  target="_blank"
-                  rel="noopener"
-                  className="nv-cta-outline"
-                  style={{
-                    padding: "10px 16px",
-                    borderRadius: 999,
-                    border: "1px solid",
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                  }}
-                >
-                  {page.ficheApercuBouton}
-                </a>
+                {boutonPortfolio}
               </figcaption>
             </figure>
+          ) : boutonPortfolio ? (
+            <div data-reveal style={{ margin: "44px 0 0" }}>
+              {boutonPortfolio}
+            </div>
           ) : null}
 
           <hr
