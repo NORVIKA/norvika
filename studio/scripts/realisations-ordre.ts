@@ -1,16 +1,17 @@
 /**
- * Repose l'ordre d'affichage des 33 fiches de la page Réalisations, en une seule transaction.
+ * L'ordre d'affichage des fiches de la page Réalisations. C'est ici, et nulle part ailleurs.
  *
- * Pourquoi : l'arrivée d'Eltify a servi de prétexte à remonter les mandats qu'on veut montrer en
- * premier. Loud prend la place de Pataphil, Eltify suit, puis Super Golf, Nelly Dufour et Bar Le
- * Vox. Pataphil descend là où était Loud. Le reste garde son ordre relatif.
+ * Pour changer l'ordre du site : déplacer un slug dans la liste ORDRE ci-dessous, puis relancer le
+ * script. Il repose tous les rangs en une seule transaction. Ne pas dupliquer ce fichier en
+ * versions datées : une fiche créée depuis ferait échouer la copie périmée, et plus personne ne
+ * saurait laquelle fait foi.
  *
- *   cd studio && npx sanity exec scripts/realisations-ordre-2026-12-10.ts --with-user-token -- --essai
- *   cd studio && npx sanity exec scripts/realisations-ordre-2026-12-10.ts --with-user-token
+ *   cd studio && npx sanity exec scripts/realisations-ordre.ts --with-user-token -- --essai
+ *   cd studio && npx sanity exec scripts/realisations-ordre.ts --with-user-token
  *
- * La liste ci-dessous est la vérité : la position d'une fiche, c'est son rang dans ORDRE. Le script
- * refuse de travailler si une fiche du dataset manque à la liste, ou l'inverse, pour qu'une fiche
- * créée entre-temps ne se retrouve pas sans numéro ou écrasée en silence.
+ * La liste est la vérité : la position d'une fiche, c'est son rang dans ORDRE. Le script refuse de
+ * travailler si une fiche du dataset manque à la liste, ou l'inverse, pour qu'une fiche créée
+ * entre-temps ne se retrouve pas sans numéro ou écrasée en silence.
  *
  * Les brouillons sont renumérotés comme les documents publiés : sans ça, publier un brouillon plus
  * tard ferait resurgir l'ancien numéro.
@@ -47,6 +48,7 @@ const ORDRE = [
   'boutique-tpm',
   'lylou',
   'garage-la-touche-finale',
+  'cpa-sainte-julie', // voulue bas, à côté de la Touche Finale
   'garno',
   'cracheur-de-feu',
   'piment-szechuan',
