@@ -23,6 +23,7 @@ const PROJET = 'k99pdqd1'
 const ORDRE = [
   'desjardins',
   'anytime-fitness',
+  'acces-physio',
   'enfin-libre',
   'le-roi-des-cartes',
   'opelai',
@@ -55,7 +56,6 @@ const ORDRE = [
   'snack-en-masse',
   'du-pain-et-des-reves',
   'verger-francois-legault',
-  'acces-physio',
 ]
 
 type Fiche = { _id: string; slug: string; ordre: number }
