@@ -55,6 +55,7 @@ const ORDRE = [
   'snack-en-masse',
   'du-pain-et-des-reves',
   'verger-francois-legault',
+  'acces-physio',
 ]
 
 type Fiche = { _id: string; slug: string; ordre: number }
