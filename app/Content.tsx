@@ -250,11 +250,295 @@ function Index({
       </section>
       ) : null}
 
+      {/* Avis Google
+          Juste sous les videos depuis le 2026-12-17 (demande de Lau : les humains et les preuves
+          d'abord, avant les sites). L'ancre « realisations » suit la section. */}
+      {sectionVisible(page.avis) && AVIS.length ? (
+      <section
+        id="realisations"
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          borderBottom: "1px solid rgba(12,25,47,.1)",
+          background: "#EEF2FA",
+        }}
+      >
+        <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "96px 32px" }}>
+          <div
+            data-reveal
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              marginBottom: 40,
+              flexWrap: "wrap",
+            }}
+          >
+            <h2
+              style={{
+                margin: 0,
+                fontSize: 11.5,
+                letterSpacing: ".2em",
+                textTransform: "uppercase",
+                color: "#33496C",
+                fontWeight: 600,
+              }}
+            >
+              {page.avis.titre}
+            </h2>
+            <span
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 14,
+                color: "rgba(12,25,47,.55)",
+              }}
+            >
+              <span style={{ color: "#33496C", letterSpacing: ".1em" }}>
+                {page.avis.etoiles}
+              </span>{" "}
+              {/* Pas de nombre d'avis ici. Il etait fige a « 6 » et la page en
+                  montrait deja plus : un compteur ecrit en dur ment des le
+                  prochain avis recu. « 5,0 sur Google » reste vrai tant que la
+                  note l'est. */}
+              {page.avis.note}
+            </span>
+          </div>
+
+          <div className="nv-grid nv-avis-grille"
+            data-reveal
+            style={{
+              display: "grid",
+              gridTemplateColumns: "300px 1fr",
+              padding: "8px 32px 8px 36px",
+              borderRadius: 24,
+              border: "1px solid rgba(255,255,255,.8)",
+              background:
+                "linear-gradient(150deg, rgba(255,255,255,.72), rgba(255,255,255,.42))",
+              backdropFilter: "blur(30px) saturate(180%)",
+              WebkitBackdropFilter: "blur(30px) saturate(180%)",
+              boxShadow:
+                "0 1px 0 rgba(255,255,255,.95) inset, 0 30px 70px -40px rgba(12,25,47,.6)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                borderRight: "1px solid rgba(12,25,47,.1)",
+              }}
+            >
+              {/* Chaque nom est un bouton (il choisit l'avis affiché à droite) : avant, un div
+                  cliquable, injoignable au clavier, dont le survol ne visait pas un bouton (règle 10). */}
+              {AVIS.map((a, i) => (
+                <button
+                  key={a.name}
+                  type="button"
+                  className="nv-avis"
+                  aria-pressed={avis === i}
+                  aria-controls={`avis-${i}`}
+                  onClick={() => setAvis(i)}
+                  style={{
+                    padding: "22px 26px 22px 0",
+                    borderBottom: "1px solid rgba(12,25,47,.08)",
+                    display: "flex",
+                    alignItems: "baseline",
+                    gap: 12,
+                  }}
+                >
+                  {/* Le point marque l'avis affiché (état réel, annoncé par aria-pressed). Dans un
+                      bouton, seuls des éléments en ligne sont permis : des span en bloc remplacent
+                      les div et p d'avant, même rendu. */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: 12,
+                      color: avis === i ? "#33496C" : "rgba(12,25,47,.18)",
+                    }}
+                  >
+                    ●
+                  </span>
+                  <span style={{ display: "block", flex: 1 }}>
+                    <span
+                      style={{
+                        display: "block",
+                        margin: 0,
+                        fontSize: 16,
+                        fontWeight: 600,
+                        color: avis === i ? "#0C192F" : "rgba(12,25,47,.5)",
+                      }}
+                    >
+                      {a.name}
+                    </span>
+                    <span
+                      style={{
+                        display: "block",
+                        margin: "4px 0 0",
+                        fontSize: 12.5,
+                        color: "rgba(12,25,47,.45)",
+                      }}
+                    >
+                      {a.meta}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="nv-avis-corps"
+              style={{
+                position: "relative",
+                padding: "40px 0 40px 84px",
+                minHeight: 420,
+              }}
+            >
+              <span
+                style={{
+                  position: "absolute",
+                  top: 14,
+                  left: 0,
+                  fontFamily: "var(--font-display)",
+                  fontSize: 96,
+                  lineHeight: 1,
+                  color: "rgba(51,73,108,.12)",
+                }}
+              >
+                “
+              </span>
+              {/* Les sept avis sont tous dans le HTML livré (lisibles sans JavaScript et par Google) ;
+                  seul celui choisi à gauche est montré, les autres portent l'attribut hidden. Avant,
+                  six avis sur sept n'existaient qu'après un clic (constat 6 de Pixel). */}
+              {AVIS.map((a, k) => (
+                <div key={a.name} id={`avis-${k}`} hidden={avis !== k}>
+                  <div style={{ position: "relative" }}>
+                    <blockquote
+                      // ⚠️ `columnCount` etait pose en style EN LIGNE, donc aucune
+                      // media query ne pouvait le defaire : sur telephone, l'avis
+                      // se coupait en deux colonnes de deux mots qui se
+                      // chevauchaient. Le decoupage passe par une classe, qui
+                      // retombe a une seule colonne sous 900 px.
+                      className={a.body.length > 2 ? "nv-avis-2col" : undefined}
+                      style={{
+                        margin: 0,
+                        maxWidth: a.body.length > 2 ? "62ch" : "56ch",
+                        fontSize: 15.5,
+                        lineHeight: 1.72,
+                        color: "rgba(12,25,47,.74)",
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: "0 0 14px",
+                          fontFamily: "var(--font-display)",
+                          fontSize: a.body.length > 2 ? 21 : 24,
+                          lineHeight: 1.4,
+                          color: "#0C192F",
+                        }}
+                      >
+                        {a.lead}
+                      </p>
+                      {a.body.map((p, i) => (
+                        <p key={i} style={{ margin: "0 0 14px" }}>
+                          {p}
+                        </p>
+                      ))}
+                    </blockquote>
+                  </div>
+                  <p
+                    style={{
+                      margin: "36px 0 0",
+                      fontSize: 12.5,
+                      letterSpacing: ".16em",
+                      textTransform: "uppercase",
+                      color: "rgba(12,25,47,.42)",
+                    }}
+                  >
+                    {a.footer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+      ) : null}
+
+      {/* Logos */}
+      {sectionVisible(page.logos) ? (
+      <section
+        style={{
+          borderBottom: "1px solid rgba(12,25,47,.1)",
+          background:
+            "linear-gradient(to bottom, rgba(255,255,255,.5), rgba(238,242,250,.8))",
+          backdropFilter: "blur(18px) saturate(160%)",
+          WebkitBackdropFilter: "blur(18px) saturate(160%)",
+        }}
+      >
+        <div className="nv-shell"
+          style={{
+            maxWidth: 1240,
+            margin: "0 auto",
+            padding: "46px 32px 52px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 26,
+          }}
+        >
+          <p
+            data-reveal
+            style={{
+              margin: 0,
+              fontSize: 11.5,
+              letterSpacing: ".2em",
+              textTransform: "uppercase",
+              color: "rgba(12,25,47,.4)",
+              textAlign: "center",
+            }}
+          >
+            {page.logos.titre}
+          </p>
+          <div
+            data-reveal
+            className="nv-logos-bande"
+            style={{ width: "100%", maxWidth: 900 }}
+          >
+            {LOGOS_CLIENTS.map((l, i) => (
+              <span key={l.nom} className={i >= 4 ? "nv-logo-cache-mobile" : undefined}>
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={l.src}
+                  alt={l.nom}
+                  title={l.nom}
+                  className={l.pastille ? "nv-logo-pastille" : undefined}
+                />
+              </span>
+            ))}
+          </div>
+          <Link
+            href="/realisations"
+            className="nv-link-fade"
+            style={{
+              fontSize: 14.5,
+              fontWeight: 600,
+              color: "#33496C",
+            }}
+          >
+            {page.logos.lien}
+          </Link>
+        </div>
+      </section>
+      ) : null}
+
       {/* Avant / apres
-          Les videos montrent des clients qui DISENT que c'etait bon ; la
-          bascule MONTRE le resultat. Deux natures de preuve, d'ou leur
-          voisinage. Un seul exemple, assume au singulier : au deuxieme
-          client, le titre passera au pluriel. */}
+          Une preuve de resultat, mais d'un SITE : elle passe apres les humains (videos, avis
+          Google, logos), depuis le 2026-12-17 (demande de Lau : mettre de l'avant les clients et
+          les preuves). Un seul exemple, assume au singulier : au deuxieme client, le titre passera
+          au pluriel. */}
       {sectionVisible(page.avantApres) ? (
       <section
         style={{
@@ -386,74 +670,6 @@ function Index({
               {navigation.boutonQuiz}
             </Link>
           </div>
-        </div>
-      </section>
-      ) : null}
-
-      {/* Logos */}
-      {sectionVisible(page.logos) ? (
-      <section
-        style={{
-          borderBottom: "1px solid rgba(12,25,47,.1)",
-          background:
-            "linear-gradient(to bottom, rgba(255,255,255,.5), rgba(238,242,250,.8))",
-          backdropFilter: "blur(18px) saturate(160%)",
-          WebkitBackdropFilter: "blur(18px) saturate(160%)",
-        }}
-      >
-        <div className="nv-shell"
-          style={{
-            maxWidth: 1240,
-            margin: "0 auto",
-            padding: "46px 32px 52px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 26,
-          }}
-        >
-          <p
-            data-reveal
-            style={{
-              margin: 0,
-              fontSize: 11.5,
-              letterSpacing: ".2em",
-              textTransform: "uppercase",
-              color: "rgba(12,25,47,.4)",
-              textAlign: "center",
-            }}
-          >
-            {page.logos.titre}
-          </p>
-          <div
-            data-reveal
-            className="nv-logos-bande"
-            style={{ width: "100%", maxWidth: 900 }}
-          >
-            {LOGOS_CLIENTS.map((l, i) => (
-              <span key={l.nom} className={i >= 4 ? "nv-logo-cache-mobile" : undefined}>
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={l.src}
-                  alt={l.nom}
-                  title={l.nom}
-                  className={l.pastille ? "nv-logo-pastille" : undefined}
-                />
-              </span>
-            ))}
-          </div>
-          <Link
-            href="/realisations"
-            className="nv-link-fade"
-            style={{
-              fontSize: 14.5,
-              fontWeight: 600,
-              color: "#33496C",
-            }}
-          >
-            {page.logos.lien}
-          </Link>
         </div>
       </section>
       ) : null}
@@ -741,219 +957,6 @@ function Index({
       </section>
       ) : null}
 
-      {/* Avis Google */}
-      {sectionVisible(page.avis) && AVIS.length ? (
-      <section
-        id="realisations"
-        style={{
-          position: "relative",
-          overflow: "hidden",
-          borderBottom: "1px solid rgba(12,25,47,.1)",
-          background: "#EEF2FA",
-        }}
-      >
-        <div className="nv-shell" style={{ maxWidth: 1240, margin: "0 auto", padding: "96px 32px" }}>
-          <div
-            data-reveal
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              marginBottom: 40,
-              flexWrap: "wrap",
-            }}
-          >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: 11.5,
-                letterSpacing: ".2em",
-                textTransform: "uppercase",
-                color: "#33496C",
-                fontWeight: 600,
-              }}
-            >
-              {page.avis.titre}
-            </h2>
-            <span
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 14,
-                color: "rgba(12,25,47,.55)",
-              }}
-            >
-              <span style={{ color: "#33496C", letterSpacing: ".1em" }}>
-                {page.avis.etoiles}
-              </span>{" "}
-              {/* Pas de nombre d'avis ici. Il etait fige a « 6 » et la page en
-                  montrait deja plus : un compteur ecrit en dur ment des le
-                  prochain avis recu. « 5,0 sur Google » reste vrai tant que la
-                  note l'est. */}
-              {page.avis.note}
-            </span>
-          </div>
-
-          <div className="nv-grid nv-avis-grille"
-            data-reveal
-            style={{
-              display: "grid",
-              gridTemplateColumns: "300px 1fr",
-              padding: "8px 32px 8px 36px",
-              borderRadius: 24,
-              border: "1px solid rgba(255,255,255,.8)",
-              background:
-                "linear-gradient(150deg, rgba(255,255,255,.72), rgba(255,255,255,.42))",
-              backdropFilter: "blur(30px) saturate(180%)",
-              WebkitBackdropFilter: "blur(30px) saturate(180%)",
-              boxShadow:
-                "0 1px 0 rgba(255,255,255,.95) inset, 0 30px 70px -40px rgba(12,25,47,.6)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                borderRight: "1px solid rgba(12,25,47,.1)",
-              }}
-            >
-              {/* Chaque nom est un bouton (il choisit l'avis affiché à droite) : avant, un div
-                  cliquable, injoignable au clavier, dont le survol ne visait pas un bouton (règle 10). */}
-              {AVIS.map((a, i) => (
-                <button
-                  key={a.name}
-                  type="button"
-                  className="nv-avis"
-                  aria-pressed={avis === i}
-                  aria-controls={`avis-${i}`}
-                  onClick={() => setAvis(i)}
-                  style={{
-                    padding: "22px 26px 22px 0",
-                    borderBottom: "1px solid rgba(12,25,47,.08)",
-                    display: "flex",
-                    alignItems: "baseline",
-                    gap: 12,
-                  }}
-                >
-                  {/* Le point marque l'avis affiché (état réel, annoncé par aria-pressed). Dans un
-                      bouton, seuls des éléments en ligne sont permis : des span en bloc remplacent
-                      les div et p d'avant, même rendu. */}
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: 12,
-                      color: avis === i ? "#33496C" : "rgba(12,25,47,.18)",
-                    }}
-                  >
-                    ●
-                  </span>
-                  <span style={{ display: "block", flex: 1 }}>
-                    <span
-                      style={{
-                        display: "block",
-                        margin: 0,
-                        fontSize: 16,
-                        fontWeight: 600,
-                        color: avis === i ? "#0C192F" : "rgba(12,25,47,.5)",
-                      }}
-                    >
-                      {a.name}
-                    </span>
-                    <span
-                      style={{
-                        display: "block",
-                        margin: "4px 0 0",
-                        fontSize: 12.5,
-                        color: "rgba(12,25,47,.45)",
-                      }}
-                    >
-                      {a.meta}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div
-              className="nv-avis-corps"
-              style={{
-                position: "relative",
-                padding: "40px 0 40px 84px",
-                minHeight: 420,
-              }}
-            >
-              <span
-                style={{
-                  position: "absolute",
-                  top: 14,
-                  left: 0,
-                  fontFamily: "var(--font-display)",
-                  fontSize: 96,
-                  lineHeight: 1,
-                  color: "rgba(51,73,108,.12)",
-                }}
-              >
-                “
-              </span>
-              {/* Les sept avis sont tous dans le HTML livré (lisibles sans JavaScript et par Google) ;
-                  seul celui choisi à gauche est montré, les autres portent l'attribut hidden. Avant,
-                  six avis sur sept n'existaient qu'après un clic (constat 6 de Pixel). */}
-              {AVIS.map((a, k) => (
-                <div key={a.name} id={`avis-${k}`} hidden={avis !== k}>
-                  <div style={{ position: "relative" }}>
-                    <blockquote
-                      // ⚠️ `columnCount` etait pose en style EN LIGNE, donc aucune
-                      // media query ne pouvait le defaire : sur telephone, l'avis
-                      // se coupait en deux colonnes de deux mots qui se
-                      // chevauchaient. Le decoupage passe par une classe, qui
-                      // retombe a une seule colonne sous 900 px.
-                      className={a.body.length > 2 ? "nv-avis-2col" : undefined}
-                      style={{
-                        margin: 0,
-                        maxWidth: a.body.length > 2 ? "62ch" : "56ch",
-                        fontSize: 15.5,
-                        lineHeight: 1.72,
-                        color: "rgba(12,25,47,.74)",
-                      }}
-                    >
-                      <p
-                        style={{
-                          margin: "0 0 14px",
-                          fontFamily: "var(--font-display)",
-                          fontSize: a.body.length > 2 ? 21 : 24,
-                          lineHeight: 1.4,
-                          color: "#0C192F",
-                        }}
-                      >
-                        {a.lead}
-                      </p>
-                      {a.body.map((p, i) => (
-                        <p key={i} style={{ margin: "0 0 14px" }}>
-                          {p}
-                        </p>
-                      ))}
-                    </blockquote>
-                  </div>
-                  <p
-                    style={{
-                      margin: "36px 0 0",
-                      fontSize: 12.5,
-                      letterSpacing: ".16em",
-                      textTransform: "uppercase",
-                      color: "rgba(12,25,47,.42)",
-                    }}
-                  >
-                    {a.footer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-      ) : null}
 
       <AutresPages courante="/" />
       </main>
