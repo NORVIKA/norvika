@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Roadmap, versRoadSteps } from "@/components/site/Roadmap";
 import { AutresPages } from "@/components/site/AutresPages";
+import { VideoYoutube } from "@/components/site/VideoYoutube";
 import { HeroService } from "@/components/site/HeroService";
 import { useContenuGlobal } from "@/components/site/ContenuGlobal";
 import { sectionVisible } from "@/lib/kit-autonomie";
@@ -61,6 +62,35 @@ function Page({ page }: { page: PagePhotoVideo }) {
             : undefined
         }
       />
+
+      {/* Vidéo mise en avant (« Vidéo mise en avant » dans le Studio) : juste sous le haut de page,
+          pour qu'un mandat réel se voie avant toute explication. Chargée au clic seulement. */}
+      {sectionVisible(page.video) && page.video?.youtubeId ? (
+      <section style={{ borderBottom: "1px solid rgba(12,25,47,.1)", background: "#EEF2FA" }}>
+        <div className="nv-shell" style={{ maxWidth: 1040, margin: "0 auto", padding: "76px 32px 82px" }}>
+          <h2
+            style={{
+              margin: "0 0 36px",
+              fontFamily: "var(--font-display)",
+              fontWeight: 600,
+              fontSize: "clamp(28px,3.4vw,44px)",
+              lineHeight: 1.08,
+              letterSpacing: "-.03em",
+            }}
+          >
+            {page.video.titre}
+          </h2>
+          <figure style={{ margin: 0 }}>
+            <VideoYoutube youtubeId={page.video.youtubeId} titre={page.video.titreVideo} format={page.video.format ?? undefined} />
+            {page.video.legende ? (
+              <figcaption style={{ marginTop: 14, textAlign: "center", fontSize: 13.5, color: "rgba(12,25,47,.6)" }}>
+                {page.video.legende}
+              </figcaption>
+            ) : null}
+          </figure>
+        </div>
+      </section>
+      ) : null}
 
       {sectionVisible(page.reconnaissez) ? (
       <section

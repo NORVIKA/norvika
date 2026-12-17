@@ -208,6 +208,7 @@ export type PageAutomatisation = PageService & {
 };
 export type PagePhotoVideo = PageService & {
   heroLienTexte?: string | null;
+  video?: { afficher?: boolean; titre: string; youtubeId: string; titreVideo: string; legende?: string | null; format?: "vertical" | "horizontal" | null } | null;
   reconnaissez: SectionListe;
   capte: SectionCartes;
   parcours: SectionEtapes;
