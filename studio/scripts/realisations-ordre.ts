@@ -24,6 +24,7 @@ const ORDRE = [
   'desjardins',
   'anytime-fitness',
   'acces-physio',
+  'jean-coutu-embrun',
   'enfin-libre',
   'le-roi-des-cartes',
   'opelai',
