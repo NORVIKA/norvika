@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Norvika//Formation gratuite//FR
+BEGIN:VEVENT
+UID:formation-gratuite-2027-01-13@norvika.ca
+DTSTAMP:20261224T170000Z
+DTSTART:20270113T160000Z
+DTEND:20270113T170000Z
+SUMMARY:Formation gratuite avec Norvika
+DESCRIPTION:En ligne. Le lien de connexion arrive par courriel avant la formation.
+END:VEVENT
+END:VCALENDAR

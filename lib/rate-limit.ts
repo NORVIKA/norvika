@@ -114,7 +114,7 @@ const PANNE: ResultatDebit = {
  */
 export async function verifierDebit(
   req: Request,
-  formulaire: "contact" | "lead" | "diagnostic",
+  formulaire: "contact" | "lead" | "diagnostic" | "formation",
   options: { fermeSiPanne?: boolean } = {}
 ): Promise<ResultatDebit> {
   const siPanne: ResultatDebit = options.fermeSiPanne ? PANNE : { permis: true };

@@ -1,0 +1,71 @@
+/* Page d'inscription à la formation gratuite. Préfixe fg- : rien ne touche aux autres pages. */
+.fg-large { max-width: 1160px; margin: 0 auto; padding-inline: 32px; }
+.fg-section { padding-block: 88px; }
+.fg-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.fg-large h1, .fg-large h2, .fg-large h3 { margin: 0; text-wrap: balance; }
+.fg-large h2 { font-size: clamp(27px, 3vw, 40px); line-height: 1.12; }
+
+.fg-haut { background: var(--navy); color: var(--cream); padding-block: 72px 80px; }
+.fg-intro { padding-top: 20px; }
+.fg-haut h1 { font-size: clamp(36px, 4.4vw, 58px); line-height: 1.06; letter-spacing: -.035em; }
+.fg-accroche { margin: 24px 0 0; font-size: clamp(18px, 1.9vw, 24px); font-weight: 600; line-height: 1.4; }
+.fg-chapeau { margin: 14px 0 0; max-width: 40ch; font-size: 18.5px; line-height: 1.6; color: rgba(245, 243, 238, .86); }
+.fg-details { margin: 36px 0 0; border-top: 1px solid rgba(245, 243, 238, .2); }
+.fg-details > div { display: grid; grid-template-columns: 100px 1fr; padding: 15px 0; border-bottom: 1px solid rgba(245, 243, 238, .2); font-size: 16.5px; line-height: 1.5; }
+.fg-details dt { color: rgba(245, 243, 238, .72); }
+.fg-details dd { margin: 0; font-weight: 600; }
+
+.fg-bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 1px solid transparent; border-radius: 12px; font-family: var(--font-body); font-size: 16px; font-weight: 600; cursor: pointer; }
+a.fg-bouton.nv-btn-primary, a.fg-bouton.nv-btn-primary:hover { color: #fff; }
+.fg-bouton-contour { border-color: rgba(12, 25, 47, .3); }
+.fg-vers-formulaire { display: none; }
+
+.fg-carte { padding: 34px; border-radius: 18px; background: #fff; color: var(--navy); scroll-margin-top: 84px; }
+.fg-carte .fg-carte-titre { font-size: 25px; }
+.fg-carte-titre:focus { outline: none !important; box-shadow: none !important; }
+.fg-carte > p { margin: 16px 0 0; font-size: 16.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.fg-champ { display: block; margin-top: 17px; }
+.fg-champ > span { display: block; margin-bottom: 7px; font-size: 15px; font-weight: 600; }
+.fg-champ em { font-style: normal; font-weight: 400; color: rgba(12, 25, 47, .7); }
+.fg-champ .nv-champ { display: block; width: 100%; }
+.fg-champ textarea.nv-champ { height: auto; padding-block: 12px; line-height: 1.45; resize: vertical; }
+.fg-case { display: grid; grid-template-columns: 22px 1fr; gap: 12px; margin-top: 18px; font-size: 14.5px; line-height: 1.5; cursor: pointer; }
+.fg-case input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); }
+.fg-envoyer { width: 100%; margin-top: 22px; }
+.fg-envoyer[aria-disabled="true"] { opacity: .7; cursor: progress; }
+.fg-carte > .fg-erreur { font-size: 15px; color: var(--etat-corriger); }
+.fg-mention { margin-top: 16px; font-size: 13.5px; line-height: 1.55; color: rgba(12, 25, 47, .74); }
+.fg-mention summary { cursor: pointer; }
+.fg-mention p { margin: 10px 0 0; }
+.fg-mention a { color: inherit; }
+.fg-agendas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+.fg-liste { margin: 0; padding: 0; list-style: none; }
+.fg-liste li { padding: 24px 0; border-top: 1px solid var(--hairline); }
+.fg-liste li:last-child { border-bottom: 1px solid var(--hairline); }
+.fg-liste h3 { font-size: 20px; letter-spacing: -.02em; }
+.fg-liste p, .fg-will p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.6; color: rgba(12, 25, 47, .74); }
+
+.fg-paroles { background: var(--cream); }
+.fg-paroles .fg-deux { margin-top: 36px; }
+.fg-paroles figure { margin: 0; }
+.fg-paroles blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 2vw, 25px); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; }
+.fg-paroles figcaption { margin-top: 14px; font-size: 15.5px; color: rgba(12, 25, 47, .74); }
+
+.fg-will { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; align-items: center; }
+.fg-will img { width: 100%; height: auto; border-radius: 18px; }
+.fg-will p { max-width: 52ch; margin: 16px 0 26px; }
+
+@media (max-width: 860px) {
+  .fg-large { padding-inline: 20px; }
+  .fg-section { padding-block: 60px; }
+  .fg-deux, .fg-will { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .fg-haut { padding-block: 32px 40px; }
+  .fg-intro { padding-top: 0; }
+  .fg-chapeau { font-size: 17.5px; }
+  .fg-details { margin-top: 26px; }
+  .fg-details > div { padding: 12px 0; }
+  .fg-vers-formulaire { display: flex; margin-top: 26px; }
+  .fg-carte { padding: 26px 20px; }
+  .fg-will img { max-width: 200px; }
+}

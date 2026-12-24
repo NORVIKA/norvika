@@ -8,12 +8,13 @@ import { CHEMIN_VERIFICATEUR } from "@/lib/verificateur/types";
 
 // Tout le texte vient du Studio : « Infos de l'entreprise » (logo, phrase, courriel, nom légal)
 // et « Menu et pied de page » (colonnes, liens, ligne du bas). L'annee du © est calculee au build.
-export function SiteFooter() {
+/** `sansContact` : pour une page qui porte déjà son propre formulaire (inscription à la formation). */
+export function SiteFooter({ sansContact = false }: { sansContact?: boolean }) {
   const { parametres, navigation, lienVerificateur } = useContenuGlobal();
   const logoStack = parametres.logoPied;
   return (
     <>
-      <ContactCTA />
+      {sansContact ? null : <ContactCTA />}
 
       <footer className="nv-shell" style={{ padding: "72px 32px 44px" }}>
         <div className="nv-shell nv-grid-3"
