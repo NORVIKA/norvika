@@ -14,7 +14,7 @@ const TITRE = "Politique de confidentialité";
 // 2026-11-19), pas avant : c'est cette ligne qui change à ce moment-là.
 // Une seule date, jamais soumise à un réglage du Studio (Martin, 2026-11-26, correctif 7) :
 // la section 5 est datée du 27 même quand le rapport par courriel est coupé.
-const MISE_A_JOUR = "27 novembre 2026";
+const MISE_A_JOUR = "24 décembre 2026";
 // ⚠️ Rapport par courriel du vérificateur (textes de Martin, contenu/verificateur-courriel-textes.md,
 // section 6) : les passages sur le courriel paraissent SEULEMENT quand le Studio active l'envoi, et
 // ceux marqués « (case) » seulement quand la case est en ligne (interrupteur ET adresse postale).
@@ -69,8 +69,8 @@ export default async function PolitiquePage() {
             faut alors une nouvelle ligne datée et une nouvelle MISE_A_JOUR. */}
         <div id="avis-modification" className="mt-6 rounded-lg bg-[var(--muted)] p-5 text-sm text-[var(--muted-foreground)]">
           <p>
-            <strong className="text-[var(--foreground)]">Avis de modification (27 novembre 2026).</strong> Cette
-            politique a été modifiée les 14, 21{courriel ? ", 23" : ""}, 25 et 27 novembre 2026.
+            <strong className="text-[var(--foreground)]">Avis de modification (24 décembre 2026).</strong> Cette
+            politique a été modifiée les 14, 21{courriel ? ", 23" : ""}, 25 et 27 novembre, puis le 24 décembre 2026.
           </p>
           <ul className="mt-2 list-disc pl-5">
             <li>14 novembre : ajout de la vérification anti-robot Cloudflare Turnstile sur nos formulaires (section 10).</li>
@@ -103,6 +103,10 @@ export default async function PolitiquePage() {
                 : ""}
               .
             </li>
+            <li>
+              24 décembre : ajout des données recueillies à l’inscription à une formation gratuite, et de leur
+              utilisation (sections 2 et 3).
+            </li>
           </ul>
           <p className="mt-2">Les versions précédentes vous sont transmises sur demande à info@norvika.ca.</p>
         </div>
@@ -125,6 +129,10 @@ export default async function PolitiquePage() {
               formulaire de contact ; pour une demande de diagnostic, vos réponses au questionnaire et son résultat
             </li>
             <li>Prénom, courriel et numéro de téléphone (via le formulaire de la page Bienvenue)</li>
+            <li>
+              Nom, courriel, entreprise, outil d’IA utilisé, tâche à automatiser (facultatif), choix de recevoir nos
+              courriels et publicité d’origine du lien, quand vous vous inscrivez à une formation gratuite
+            </li>
             <li>
               Votre adresse IP, gardée sous une forme brouillée au plus 24 heures, quand vous envoyez un
               formulaire ou lancez le vérificateur Loi 25, pour limiter le nombre d’envois et bloquer les abus
@@ -149,6 +157,10 @@ export default async function PolitiquePage() {
           </p>
           <ul className="mt-3 list-disc pl-5 text-[var(--muted-foreground)]">
             <li>Vous recontacter à la suite de votre demande</li>
+            <li>
+              Vous envoyer le lien de connexion de la formation gratuite, et vous écrire au sujet de nos services
+              seulement si vous avez coché la case prévue à cette fin
+            </li>
             <li>Gérer la relation client dans le cadre d’un projet</li>
             <li>
               Vous donner accès à votre espace client et traiter les demandes de changement que vous y faites
