@@ -2,6 +2,7 @@
 
 import { ongletRdv } from "@/lib/lien-rdv";
 import Link from "next/link";
+import { CHEMIN_VERIFICATEUR } from "@/lib/verificateur/types";
 
 import { useEffect, useRef, useState } from "react";
 import { BandeauAnnonce, CopieBandeau } from "@/components/site/BandeauAnnonce";
@@ -39,7 +40,8 @@ const SEUIL = 10;
 const SEUIL_TON = 80;
 const MOINS_DE_MOUVEMENT = "(prefers-reduced-motion: reduce)";
 
-export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
+/** `sansVerificateur` : pour une page d'inscription qui ne doit pas détourner vers le vérificateur Loi 25. */
+export function SiteHeader({ surVideo = false, sansVerificateur = false }: { surVideo?: boolean; sansVerificateur?: boolean }) {
   const [open, setOpen] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const barre = useRef<HTMLElement>(null);
@@ -142,7 +144,9 @@ export function SiteHeader({ surVideo = false }: { surVideo?: boolean }) {
   }, []);
 
   const wordmark = parametres.logoEntete;
-  const links = navigation.liensMenu.map((l) => ({ to: l.lien, label: l.libelle }));
+  const links = navigation.liensMenu
+    .filter((l) => !(sansVerificateur && l.lien === CHEMIN_VERIFICATEUR))
+    .map((l) => ({ to: l.lien, label: l.libelle }));
   const LIEN_RDV = parametres.lienRendezVous;
 
   return (

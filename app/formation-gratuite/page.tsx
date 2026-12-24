@@ -44,10 +44,8 @@ const PAROLES = [
 ] as const;
 
 export default async function PageFormationGratuite() {
-  const { membres } = await obtenirContenu();
-  const will = membres.find((m) => m.nom.startsWith("Will"));
   return (
-    <SiteShell sansContact>
+    <SiteShell sansContact sansVerificateur>
       <section className="fg-haut">
         <div className="fg-large fg-deux">
           <div className="fg-intro">
@@ -85,24 +83,6 @@ export default async function PageFormationGratuite() {
         </div>
       </section>
 
-      <section className="fg-final">
-        <div className="fg-large fg-section fg-will">
-          {will?.photo ? (
-            <img
-              src={will.photo.url}
-              alt={will.nom}
-              width={240}
-              height={320}
-              loading="lazy"
-            />
-          ) : null}
-          <div>
-            <h2>Will te montre, tu essaies</h2>
-            <p>Il part d’un exemple du quotidien d’une entreprise, puis tu refais les mêmes gestes avec ta propre tâche. Pas besoin de t’y connaître.</p>
-            <a href="#inscription" className="fg-bouton nv-btn-cream">Réserver ma place</a>
-          </div>
-        </div>
-      </section>
     </SiteShell>
   );
 }

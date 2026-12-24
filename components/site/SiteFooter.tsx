@@ -9,7 +9,7 @@ import { CHEMIN_VERIFICATEUR } from "@/lib/verificateur/types";
 // Tout le texte vient du Studio : « Infos de l'entreprise » (logo, phrase, courriel, nom légal)
 // et « Menu et pied de page » (colonnes, liens, ligne du bas). L'annee du © est calculee au build.
 /** `sansContact` : pour une page qui porte déjà son propre formulaire (inscription à la formation). */
-export function SiteFooter({ sansContact = false }: { sansContact?: boolean }) {
+export function SiteFooter({ sansContact = false, sansVerificateur = false }: { sansContact?: boolean; sansVerificateur?: boolean }) {
   const { parametres, navigation, lienVerificateur } = useContenuGlobal();
   const logoStack = parametres.logoPied;
   return (
@@ -131,9 +131,11 @@ export function SiteFooter({ sansContact = false }: { sansContact?: boolean }) {
               <Link href="/politique-de-confidentialite" className="nv-pied-lien">
                 {navigation.piedPolitique}
               </Link>
-              <Link href={CHEMIN_VERIFICATEUR} className="nv-pied-lien">
-                {lienVerificateur}
-              </Link>
+              {sansVerificateur ? null : (
+                <Link href={CHEMIN_VERIFICATEUR} className="nv-pied-lien">
+                  {lienVerificateur}
+                </Link>
+              )}
               <Link href="/plan-du-site" className="nv-pied-lien">
                 {navigation.piedPlanDuSite}
               </Link>
